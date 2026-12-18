@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WESM Trading Learning Hub</title>
+<meta name="claude:search" content="An interactive study hub on how electricity is traded in the Philippine Wholesale Electricity Spot Market (WESM): the trading loop, timetable, offers, merit order, nodal pricing, dispatch compliance, settlement and reserves. Learners click through diagrams, run small simulators and calculators, including reserve compliance and penalty estimators, and practise on a separate quiz page with 121 questions. Blue and yellow control-room styling with a searchable glossary. Also a study guide, explainer and cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient trainer at the grid control desk: clear, exact, no hype.
+   IDEA: the market operator's dispatch board, a loop that runs every 5 minutes.
+   PICTURE: the trading loop as a clickable ring of six stations, plus live simulators.
+   COLOUR and TYPE: WESM blue fields, sunflower accent, white; Archivo titles, Public Sans text.
+   LAYOUT: blue hero band, sticky section links, one study module per band, quiz and glossary at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1526);--ink:light-dark(#0f1b33,#e7edf9);--mute:light-dark(#4b5a78,#a5b3cf);--line:light-dark(#d9e1ef,#26344f);--card:light-dark(#f2f6fc,#152139);--blue:light-dark(#1d4fa6,#7ea5ff);--deep:#123a80;--sun:#f4c20d;--ok:light-dark(#1b7a45,#5fd394);--bad:light-dark(#b42318,#ff8b80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px}
+p{max-width:70ch}a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);font-size:17px;max-width:68ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:16px}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input[type=number],select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:44px}
+.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--sun);color:#1b1500}
+.note{font-size:13.5px;color:var(--mute)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="hubView">
+
+<style>
+.hero{background:var(--deep);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,52px);color:#fff}
+.hero p{color:#d6e2ff}
+.hero .q{font-size:19px;border-left:4px solid var(--sun);padding-left:14px;color:#fff}
+.ring{position:relative;aspect-ratio:1.25/1}
+.ring svg{width:100%;height:100%;display:block}
+.st{cursor:pointer}.st circle{fill:#1e4c9c;stroke:#8fb0f0;stroke-width:2;transition:fill .2s}
+.st.on circle{fill:var(--sun);stroke:#fff}.st text{fill:#fff;font:700 15px Archivo,sans-serif;pointer-events:none}.st.on text{fill:#1b1500}
+.st:focus{outline:none}.st:focus-visible circle{stroke:var(--sun);stroke-width:5}
+.detail{background:#0b2a63;border-radius:14px;padding:16px 18px;margin-top:14px;min-height:150px}
+.detail h3{color:var(--sun);margin-bottom:.3em}.detail p{margin:.3em 0;color:#e6eeff}
+.detail .who{font-size:14px;color:#b8cbf5}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <span class="tag">Learning hub</span>
+   <h1 style="margin-top:14px">How electricity is traded in the WESM</h1>
+   <p class="q">Every 5 minutes the market answers one question: who should generate, how much, and what should everyone pay?</p>
+   <p>Built from the current official documents: the WESM Rules (as of 11 Dec 2026), Dispatch Protocol Issue 25.1 and Billing and Settlement Manual Issue 16.1 (both effective 11 Dec 2026), the Penalty Manual Issue 3.0 and the Ancillary Services Monitoring Manual Issue 1.2, plus your study guide. Where they disagree, the official documents are followed.</p>
+   <p><a href="#practice" style="display:inline-block;background:var(--sun);color:#1b1500;font-weight:800;text-decoration:none;border-radius:12px;padding:12px 22px">Go to the practice hub →</a></p>
+   <p class="note" style="color:#b8cbf5">Unofficial study notes. Always confirm against wesm.ph and iemop.ph.</p>
+  </div>
+  <div>
+   <div class="ring"><svg id="ring" viewBox="0 0 600 480" role="group" aria-label="The trading loop. Select a station."></svg></div>
+   <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+nav.links{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav.links .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.links a{padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap}
+nav.links a:hover{background:var(--card)}
+@media(min-width:900px){nav.links{position:sticky;top:0}}
+</style>
+<nav class="links" aria-label="Sections"><div class="scroll">
+ <a href="#players">Players</a><a href="#time">Timetable</a><a href="#offers">Offers</a><a href="#merit">Merit order</a><a href="#price">Pricing</a><a href="#dispatch">Dispatch rules</a><a href="#settle">Settlement</a><a href="#money">Prudential</a><a href="#reserve">Reserves and AS monitoring</a><a href="#wrong">When things go wrong</a><a href="#penalty">Penalties</a><a href="#sources">Sources and updates</a><a href="#practice" style="background:var(--sun);color:#1b1500">Practice quiz</a><a href="#gloss">Glossary</a>
+</div></nav>
+
+<style>
+.players{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.pl b{font-family:Archivo,sans-serif;font-size:18px;display:block}.pl .r{color:var(--blue);font-weight:700;font-size:14px}.pl p{margin:.4em 0 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style>
+<section class="band" id="players"><div class="wrap">
+ <h2>Who does what</h2>
+ <p class="lead">Three bodies run the market, two regulate it, and the traders sit around them. Filter by group.</p>
+ <div class="chips" id="pchips"></div>
+ <div class="grid players" id="plist"></div>
+</div></section>
+
+<style>
+#time{background:var(--card)}
+.frames{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.frames .card{background:var(--bg)}.frames b{font-family:Archivo,sans-serif;font-size:22px;color:var(--blue)}
+.sched{list-style:none;padding:0;margin:0}
+.sched li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:12px 10px;border-bottom:1px solid var(--line);border-radius:8px;transition:background .2s}
+.sched .t{font:800 22px Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sched li.now{background:var(--sun);color:#1b1500}.sched li.done{opacity:.55}
+.sched small{display:block;color:inherit;opacity:.8}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="time"><div class="wrap">
+ <h2>The timetable: four time frames, one binding run</h2>
+ <p class="lead">Only the real-time dispatch (RTD) run is binding. The three projections before it are planning tools for the System Operator and traders (DPM Section 4).</p>
+ <div class="grid frames" id="frames"></div>
+ <div class="two" style="margin-top:28px">
+  <div>
+   <h3>Walk through one 5-minute interval</h3>
+   <p>Drag to move the clock. Times are relative to the start of the dispatch interval (STDI). Example: the 08:15 interval starts at 08:10 and ends at 08:15.</p>
+   <label for="clk"><b id="clkv">−10 min</b> to the interval start</label>
+   <input type="range" id="clk" min="-10" max="5" step="1" value="-10">
+  </div>
+  <ol class="sched" id="sched"></ol>
+ </div>
+</div></section>
+
+<style>
+.rules{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.rules ul{padding-left:1.1em;margin:.4em 0 0}.rules li{margin:.25em 0}
+.prec{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.prec span{background:var(--blue);color:#fff;border-radius:8px;padding:4px 10px;font-weight:700}
+</style>
+<section class="band" id="offers"><div class="wrap">
+ <h2>Bids, offers and nominations</h2>
+ <p class="lead">Everything a trader sends goes through the Market Participant Interface (MPI). Each resource gets its own daily profile, and the most recent valid submission is the one used (DPM 6.6.4).</p>
+ <div class="grid rules">
+  <div class="card"><h3>Generator energy offer</h3><ul><li>Up to 10 price–quantity blocks per unit</li><li>Minimum block size of 1 MW</li><li>Prices rise monotonically, starting from zero output</li><li>Negative prices allowed</li><li>Up to 3 ramp-rate segments within registered limits</li><li>Generation plus reserve offers must cover the unit's available capacity</li></ul></div>
+  <div class="card"><h3>Customer demand bid</h3><ul><li>Up to 10 blocks per take-off point</li><li>Minimum block size of 1 MW</li><li>Prices fall monotonically, starting from zero off-take</li><li>Negative prices allowed, with a validity period</li></ul></div>
+  <div class="card"><h3>Reserve offer</h3><ul><li>Up to 3 blocks, 1 MW minimum, rising prices</li><li>Maximum response level per reserve category</li><li>Control mode (e.g. AGC or governor control)</li><li>Submitted for each hourly interval</li></ul></div>
+  <div class="card"><h3>Self-scheduled nominations</h3><ul><li>MW only, no price</li><li>Used by non-scheduled units and must or priority dispatch units (projected output)</li><li>Revise them when the expected output changes materially</li></ul></div>
+ </div>
+ <div class="two" style="margin-top:24px">
+  <div class="card"><h3>Standing vs daily profiles</h3>
+   <p><b>Standing</b> profiles are default templates by day type. A standing profile takes effect on the 7th day after submission (submitted 1 June, effective 8 June). A cancelled standing profile also stops on the 7th day.</p>
+   <p><b>Daily working</b> profiles apply to one date, take effect as soon as they pass validation, and replace the previous daily submission.</p>
+   <p>Order of precedence for standing profiles:</p>
+   <div class="prec"><span>HOL</span>›<span>MON … SUN</span>›<span>ALL</span></div>
+  </div>
+  <div class="card"><h3>Windows and duties</h3>
+   <p><b>Open market window:</b> today plus the next 7 days. Offers can be created, revised or cancelled as often as needed inside it; the previous 7 days can be retrieved for re-use.</p>
+   <p><b>Validation:</b> syntax checks, then market checks against registration data and the offer price floor and cap.</p>
+   <p><b>Reasonable estimate rule (DPM 6.13):</b> revise if status, ramp-limited capacity or likely loading has changed. Offering below Pmax or available capacity, or cancelling, needs a justification.</p>
+   <p><b>Material adverse change:</b> notify the SO and MO at once, then send a written report by the next trading day.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+#merit{background:var(--card)}
+.mo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14.5px}
+.bar .tr{height:30px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;background:var(--blue);transition:width .25s}
+.bar.marg .fl{background:var(--sun)}
+.bar .p{text-align:right}
+.big{font:800 clamp(34px,5vw,52px)/1 Archivo,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums}
+@media(max-width:800px){.mo{grid-template-columns:1fr}.bar{grid-template-columns:7em minmax(0,1fr) 5.5em}}
+</style>
+<section class="band" id="merit"><div class="wrap">
+ <h2>Merit order: the last unit needed sets the price</h2>
+ <p class="lead">The dispatch model stacks offers from cheapest to dearest until demand is met. In this simple, one-node picture every scheduled unit is paid the price of the marginal block. Must and priority dispatch units with no price offer sit at the bottom as price takers (DPM 10.4.5).</p>
+ <div class="mo">
+  <div class="card" style="background:var(--bg)">
+   <label for="dem"><b>Demand: <span id="demv" class="k"></span></b></label>
+   <input type="range" id="dem" min="400" max="4400" step="50" value="2600">
+   <div class="bars" id="bars" style="margin-top:8px"></div>
+   <p class="note">Sample units and prices made up for learning. Real WESM prices come from a network model with losses and constraints.</p>
+  </div>
+  <div class="card" style="background:var(--bg)">
+   <div class="note">Clearing price</div>
+   <div class="big" id="mcp"></div>
+   <p id="mtxt"></p>
+   <p class="note">Try pushing demand past 4,300 MW to see a shortfall, which in reality triggers reserve use, load shedding and price safeguards.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:700 17px Archivo,sans-serif;margin:10px 0 18px}
+.eq span{padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.eq .s{background:var(--blue);color:#fff;border-color:var(--blue)}
+#net{min-height:300px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.res div{background:var(--card);border-radius:10px;padding:10px}.res b{display:block;font:800 22px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:800px){.pr{grid-template-columns:1fr}.res{grid-template-columns:1fr}}
+</style>
+<section class="band" id="price"><div class="wrap">
+ <h2>Nodal pricing: where you are changes what you pay</h2>
+ <p class="lead">For every 5-minute interval the price at each market trading node is the shadow price of that node's energy balance in the dispatch run (Rules 3.10.2). Customers are priced by customer pricing zone (Rules 3.10.3). Prices are ex-ante: published before the interval starts.</p>
+ <div class="pr">
+  <div>
+   <div class="eq"><span class="s">Nodal price</span>=<span>Energy</span>+<span>Congestion</span>+<span>Losses</span></div>
+   <p>With no congestion, nodal prices differ only by losses. When a line hits its limit, cheap power cannot reach the load, a dearer local unit runs, and the prices split. Buyers then pay more than sellers receive, and the difference is a settlement surplus.</p>
+   <label for="lim"><b>North–South line limit: <span id="limv" class="k"></span></b></label>
+   <input type="range" id="lim" min="0" max="800" step="25" value="400">
+   <p class="note">Load of 600 MW in the South. North coal offers ₱3,000/MWh, South oil ₱7,000/MWh. Losses ignored. Made-up numbers.</p>
+  </div>
+  <div>
+   <div class="fig" id="net"><svg id="netsvg" aria-label="Two-node network diagram"></svg></div>
+   <div class="res" id="nres"></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+#dispatch{background:var(--card)}
+.dg{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.dg .card{background:var(--bg)}
+.band3{position:relative;height:56px;background:var(--card);border-radius:10px;margin:14px 0 6px;border:1px solid var(--line)}
+.band3 .z{position:absolute;top:0;bottom:0;background:light-dark(#d6f2e1,#163d2a)}
+.band3 .m{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);border-radius:2px}
+.band3 .a{position:absolute;top:8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:3px solid var(--bg)}
+.verdict{font:800 22px Archivo,sans-serif}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cls td:first-child{font-weight:700;white-space:nowrap}
+</style>
+<section class="band" id="dispatch"><div class="wrap">
+ <h2>Dispatch rules every trader must know</h2>
+ <p class="lead">Generators are centrally dispatched: they follow the RTD target, which applies at the end of each interval, plus any AGC or re-dispatch instructions from the System Operator (NGCP).</p>
+ <div class="grid dg">
+  <div class="card">
+   <h3>Conformance checker</h3>
+   <p>Allowed band: <b>+1.5% / −3%</b> of the RTD schedule, or <b>±1 MW</b>, whichever is larger (DPM 12.5.1).</p>
+   <div class="two" style="gap:12px"><label>RTD schedule (MW)<input type="number" id="rtd" value="210" min="0"></label><label>Actual output (MW)<input type="number" id="act" value="216.8" step="0.1" min="0"></label></div>
+   <div class="band3" id="b3"></div>
+   <div class="verdict" id="ver"></div><p id="vtxt" class="note"></p>
+  </div>
+  <div class="card">
+   <h3>Breach counting</h3>
+   <ol style="padding-left:1.2em;margin:0">
+    <li>An interval outside the band is flagged non-compliant and the count starts.</li>
+    <li><b>Reaction period:</b> 4 dispatch intervals to get back inside the band. Back in time → count resets to zero.</li>
+    <li>Back only after the reaction period → stay compliant for 3 consecutive intervals before the count resets.</li>
+    <li>Count above 4 → flagged for <b>possible breach</b> and assessed (re-dispatch, AS duties and emergency directions are excused).</li>
+    <li>If excess generation is impending, there is no reaction period.</li>
+   </ol>
+  </div>
+  <div class="card">
+   <h3>New in Issue 24: schedule below Pmin</h3>
+   <p>When the next interval's RTD target is below the unit's minimum stable load (DPM 11.4.4):</p>
+   <div class="seg" id="pseg"><button aria-pressed="true" data-v="on">Unit is online</button><button aria-pressed="false" data-v="off">Unit is offline</button><button aria-pressed="false" data-v="su">Start-up / shutdown under way</button></div>
+   <p id="pout" style="font-weight:600;margin-top:12px"></p>
+   <p class="note">In every case: re-dispatch instructions from the SO come first, tell the SO what you will do once the RTD is published, and fix your offers so it does not recur.</p>
+  </div>
+  <div class="card">
+   <h3>Frequency limits (DPM 11.4.5)</h3>
+   <table class="stack"><thead><tr><th>Grid frequency</th><th>If you are</th><th>Do this</th></tr></thead><tbody>
+    <tr><td class="k">≤ 59.7 Hz</td><td>Ramping down / above schedule</td><td>Stop and hold current output</td></tr>
+    <tr><td class="k">≤ 59.7 Hz</td><td>Ramping up / below schedule</td><td>Keep ramping up to schedule</td></tr>
+    <tr><td class="k">≥ 60.3 Hz</td><td>Ramping down / above schedule</td><td>Keep ramping down to schedule</td></tr>
+    <tr><td class="k">≥ 60.3 Hz</td><td>Ramping up / below schedule</td><td>Stop and hold current output</td></tr>
+   </tbody></table>
+   <p class="note">Resume normal dispatch once frequency returns to 60 Hz, unless the SO says otherwise.</p>
+  </div>
+  <div class="card">
+   <h3>Disputing the Dispatch Instruction Report</h3>
+   <p>NGCP's record of the instructions it gave you drives settlement and additional compensation. Since Issue 25.0 (11 April 2026), challenging it is a formal process (DPM 14.5):</p>
+   <ol style="padding-left:1.2em;margin:0">
+    <li>Report the discrepancy within <b>14 calendar days</b> of publication, with logs, screenshots or recordings and a certification notarised by a corporate lawyer.</li>
+    <li>The MO checks completeness within <b>2 working days</b>; the SO validates within <b>7 working days</b>.</li>
+    <li>You can ask for revalidation <b>once</b>, within <b>3 working days</b> of the result, and only with new evidence.</li>
+   </ol>
+   <p class="note">Miss a deadline or skip the documents and the published data becomes final.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:28px">How a generating unit is classified (Rules 2.3.1)</h3>
+ <div class="scroll"><table class="stack cls"><thead><tr><th>Class</th><th>Who</th><th>How it trades</th></tr></thead><tbody>
+  <tr><td>Scheduled</td><td>≥ 10 MW in Luzon, ≥ 5 MW in Visayas and Mindanao</td><td>Submits priced offers; centrally dispatched; conformance standards apply</td></tr>
+  <tr><td>Non-scheduled</td><td>Below those thresholds (may opt to be scheduled)</td><td>Submits MW nominations of its loading levels</td></tr>
+  <tr><td>Must dispatch</td><td>Intermittent RE with DOE certification: wind, solar, run-of-river hydro, ocean</td><td>Generates at maximum available output unless restricted for security</td></tr>
+  <tr><td>Priority dispatch</td><td>Other qualified RE not providing reserves: geothermal, biomass, impounding hydro (2023 urgent amendment)</td><td>Projected output nominations; dispatched ahead of others; conformance standards apply</td></tr>
+  <tr><td>BESS / pumped storage</td><td>Storage facilities</td><td>Offers may start from a negative quantity (charging). Pumped-storage units keep separate station-use metering</td></tr>
+  <tr><td>KPSPP</td><td>Kalayaan Pumped-Storage Hydro, Phases I and II (new Dec 2026)</td><td>Day-ahead nominations, offers and ₱0 reserve offers under a DOE Operating Protocol and ERC-approved available capacity computation; settled under its own mechanism</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.cal div{border-top:5px solid var(--blue);background:var(--card);border-radius:8px;padding:10px}
+.cal div:last-child{border-color:var(--sun)}
+.cal b{display:block;font:800 18px Archivo,sans-serif}.cal span{font-size:14px;color:var(--mute)}
+@media(max-width:800px){.cal{grid-template-columns:1fr 1fr}}
+.calc label{display:block;margin-bottom:10px}
+.out{font:800 28px Archivo,sans-serif;font-variant-numeric:tabular-nums;color:var(--blue)}
+</style>
+<section class="band" id="settle"><div class="wrap">
+ <h2>Settlement: from metered MWh to cash</h2>
+ <p class="lead">Prices and metered quantities are worked out per 5-minute interval and added up into hourly settlement intervals (Rules 3.4.2), then into a monthly billing period running from the 26th to the 25th.</p>
+ <div class="two">
+  <div>
+   <h3>Billing calendar</h3>
+   <label for="bm">Billing period ending on the 25th of</label>
+   <select id="bm"></select>
+   <div class="cal" id="cal"></div>
+   <p class="note">Preliminary statements count business days (Rules 3.14.4.1 as of December 2026); the other dates move to the next working day if they fall on a weekend. Public holidays are not shown, so check the IEMOP calendar.</p>
+   <p>Errors on a <b>preliminary</b> statement should be flagged as soon as practicable; corrections needing outside input must reach the MO 2 working days before the final statement. Errors on a <b>final</b> statement can be raised within <b>5 months</b>; the MO decides within 3 months, and that decision can be disputed within 6 months. You still pay on the due date while disputing.</p>
+  </div>
+  <div class="card calc">
+   <h3>Energy trading amount, one interval</h3>
+   <p class="note">Rules 3.13.7: Σ(final nodal price × metered quantity) − reference price × bilateral contract quantity. Simplified to one node, signs shown as receive or pay.</p>
+   <div class="seg" id="role" style="margin-bottom:12px"><button aria-pressed="true" data-v="g">Generator</button><button aria-pressed="false" data-v="c">Customer</button></div>
+   <div class="two" style="gap:12px">
+    <label>Metered energy (MWh)<input type="number" id="sq" value="8.33" step="0.01"></label>
+    <label>Nodal price (₱/MWh)<input type="number" id="sp" value="5200"></label>
+    <label>Contract quantity, BCQ (MWh)<input type="number" id="bq" value="6" step="0.01"></label>
+    <label>Reference price (₱/MWh)<input type="number" id="rp" value="5100"></label>
+   </div>
+   <div class="out" id="sout"></div><p id="stxt"></p>
+   <p class="note">100 MW for 5 minutes ≈ 8.33 MWh. The contracted part is paid outside the WESM at the contract price.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:26px">What else lands on a statement</h3>
+ <p>Reserve trading amounts (paid to providers, recovered through reserve cost recovery charges), transmission rights amounts, market fees, line rental for each bilateral contract (split into losses and congestion), must-run unit compensation, net settlement surplus or deficit, and since December 2026 KPSPP shortfall/flowback charges and pumping costs shown separately (Rules 3.13.11–3.13.13, BSM 4.1).</p>
+ <div class="two" style="margin-top:18px">
+  <div>
+   <h3>Billing and settlement deadlines (BSM 16.1, Appendix A)</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>Step</th><th>Deadline</th></tr></thead><tbody>
+    <tr><td>Declare bilateral contract quantities</td><td>By the end of the following trading day, with the buyer confirming or nullifying one day after</td></tr>
+    <tr><td>Remedy a default notice</td><td>Within 24 hours; unpaid amounts accrue BSP lending rate + 3%</td></tr>
+    <tr><td>Pay a revised statement</td><td>10 to 15 business days after issue, as the MO specifies</td></tr>
+    <tr><td>Revised statement after an error notice</td><td>Within 6 months of the notice</td></tr>
+    <tr><td>Re-declare BCQ for Interruptible Load Program customers</td><td>Within 7 business days of activation; one correction within 3 more</td></tr>
+   </tbody></table></div>
+  </div>
+  <div class="card">
+   <h3>Additional compensation</h3>
+   <p>When the price you were paid does not cover fuel and variable O&amp;M costs of following an instruction, you can claim the difference (BSM 10):</p>
+   <ul style="padding-left:1.1em;margin:.3em 0">
+    <li><b>Market suspension or intervention, price substitution, price mitigation:</b> file within 14 working days of the final statement</li>
+    <li><b>Must-run or constrained-on unit:</b> file within 1 year</li>
+    <li>Send complete documents within 60 business days; amount = eligible MWh × (approved rate − final price)</li>
+   </ul>
+   <p class="note">Approved claims are shared among customers in the region. A rate impact of ₱0.005/kWh or less is billed at once; above that, in 4 monthly instalments.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>#money{background:var(--card)}.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.steps div{background:var(--bg);border-radius:12px;padding:14px;border:1px solid var(--line)}.steps b{font:800 18px Archivo,sans-serif;display:block;color:var(--blue)}@media(max-width:800px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:480px){.steps{grid-template-columns:1fr}}</style>
+<section class="band" id="money"><div class="wrap">
+ <h2>Prudential security: proof you can pay</h2>
+ <p class="lead">Before trading, a member posts security sized to its maximum exposure for a billing period: cash, an irrevocable on-demand bank commitment, or an accredited surety bond (Rules 3.15). Members likely to be net sellers can be exempted.</p>
+ <div class="steps">
+  <div><b>1 · Trading limit</b>Equals the total value of security posted.</div>
+  <div><b>2 · Monitoring</b>The MO reviews actual exposure each month against the limit.</div>
+  <div><b>3 · Margin call</b>Exposure above the limit → written margin call. Top up or prepay within 3 working days.</div>
+  <div><b>4 · Suspension</b>Miss it → suspension notice; all statements become due at once. Defaults draw on security, then shortfalls are shared pro rata.</div>
+ </div>
+ <div class="grid rules" style="margin-top:18px">
+  <div class="card" style="background:var(--bg)"><h3>How much security</h3><p>Before each financial year the MO confirms your <b>maximum exposure</b> for one billing period, using data from the 26 March to 25 September billing periods. Top up to it within 3 working days. New members are assessed on projected settlement amounts (BSM 7.4).</p></div>
+  <div class="card" style="background:var(--bg)"><h3>Who is exempt</h3><p>Only generation companies in commercial operation that are net sellers, such as a positive settlement in each of the last 3 billing periods. Customers and generators not yet in commercial operation are never exempt (BSM 7.2.2).</p></div>
+  <div class="card" style="background:var(--bg)"><h3>Keeping it valid</h3><p>Replace expiring security 10 working days before it lapses. If the MO draws on it, restore it within 3 working days. Non-cash security needs a clean record for the last 6 billing periods.</p></div>
+  <div class="card" style="background:var(--bg)"><h3>Suspension and refunds</h3><p>Suspension notices are published on the WESM website and in a newspaper; a suspension can only be revoked within one month of issue. Excess security can be refunded after 6 clean billing periods.</p></div>
+ </div>
+</div></section>
+
+<style>
+.roc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.roc div{background:var(--card);border-radius:10px;padding:10px;text-align:center}.roc b{display:block;font:800 24px Archivo,sans-serif;color:var(--blue)}.roc span{font-size:13.5px;color:var(--mute)}
+.flow{list-style:none;padding:0;margin:0;counter-reset:f}
+.flow li{counter-increment:f;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.flow li::before{content:counter(f);display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--blue);color:#fff;font:800 15px Archivo,sans-serif}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.lv div{border-radius:10px;padding:10px;background:var(--card);border:2px solid transparent}.lv div.on{border-color:var(--sun);background:light-dark(#fff6d1,#3a3010)}
+.lv b{display:block;font:800 17px Archivo,sans-serif}
+@media(max-width:600px){.roc{grid-template-columns:1fr 1fr}.lv{grid-template-columns:1fr}}
+</style>
+<section class="band" id="reserve"><div class="wrap">
+ <h2>Reserves and how providers are policed</h2>
+ <p class="lead">Since full commercial operations at the 00:05 interval on 26 January 2024, reserves are bought in the WESM alongside energy. One co-optimised run decides both, and the reserve price is the shadow price of the reserve requirement (Rules 3.10.6). The Ancillary Services Monitoring Manual (Issue 1.2, effective 12 Dec 2024) sets two rules for providers: offer everything you are certified for, and deliver what you are scheduled for.</p>
+ <div class="grid rules">
+  <div class="card"><h3>Regulating reserve</h3><p>Follows small, continuous frequency swings through governor control (GCM) or AGC. Deadband 0 to ±0.15 Hz on GCM.</p></div>
+  <div class="card"><h3>Contingency reserve</h3><p>Covers the sudden loss of a unit or line, through GCM, AGC or a manual SO instruction (deliver within 10 minutes). Deadband −0.15 to −0.30 Hz on GCM.</p></div>
+  <div class="card"><h3>Dispatchable reserve</h3><p>Stays offline until called, unless scheduled for energy. Synchronise within 15 minutes of the SO's instruction, then reach the instructed MW within another 15 minutes and hold it within ±1% or ±0.5 MW, whichever is larger.</p></div>
+  <div class="card"><h3>Who checks</h3><p>PEMC's Enforcement and Compliance Office (ECO) monitors, using data from IEMOP and NGCP, and reports monthly to the DOE, ERC, PEM Board and Compliance Committee.</p></div>
+ </div>
+
+ <div class="two" style="margin-top:24px">
+  <div class="card">
+   <h3>Rule 1: Reserve Offer Capacity (ROC) compliance</h3>
+   <p>Offer reserve equal to your <b>certified capacity for every registered reserve category</b>, whether or not that capacity is under a procurement agreement (ASPA) with NGCP. The manual's example: a unit registered at 110 MW, certified for 100 MW regulating, 100 MW contingency and 105 MW dispatchable, offers:</p>
+   <div class="roc"><div><b>110</b><span>MW energy</span></div><div><b>100</b><span>MW regulating</span></div><div><b>100</b><span>MW contingency</span></div><div><b>105</b><span>MW dispatchable</span></div></div>
+   <p>Cannot provide? Notify the ECO with supporting documents within <b>5 business days</b> of the event, and explain any cancelled offer or offer below certified capacity. Failing to offer available capacity is a breach. Standing reserve offers are required for each facility, interval and day of the week.</p>
+  </div>
+  <div class="card">
+   <h3>Rule 2: Reserve Conformance Standards</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>On GCM</th><th>On AGC</th></tr></thead><tbody>
+    <tr><td>Response accuracy</td><td>Average ≥ 80% over the settlement interval</td><td>Comply with ≥ 90% of AGC commands</td></tr>
+    <tr><td>Response time</td><td>Average ≤ 5 seconds</td><td>≥ 63% of desired output within 25 s, then 90–130% (or ±0.5 MW) within 32 s and held</td></tr>
+    <tr><td>Speed droop</td><td>5% or lower; 1% or lower for batteries</td><td></td></tr>
+    <tr><td>Sustainability</td><td colspan="2">Reserve must be sustained for the whole dispatch interval</td></tr>
+   </tbody></table></div>
+   <p class="note">A frequency-driven event counts when it lasts more than 5 seconds and frequency goes past the deadband by more than 0.02 Hz (0.01 Hz for batteries). Several events in one interval count as one breach.</p>
+  </div>
+ </div>
+
+ <div class="two" style="margin-top:24px">
+  <div class="card calc">
+   <h3>Governor response accuracy calculator</h3>
+   <p class="note">ASMM 5.6.2: accuracy = actual MW response ÷ expected MW response. Expected = static gain × frequency change; static gain = rated capacity ÷ (droop % × 60 Hz) × 100%. Under-frequency case shown.</p>
+   <div class="two" style="gap:12px">
+    <label>Rated capacity (MW)<input type="number" id="gr" value="100"></label>
+    <label>Speed droop (%)<input type="number" id="gd" value="5" step="0.1"></label>
+    <label>Deadband (Hz)<input type="number" id="gb" value="0.15" step="0.01"></label>
+    <label>Lowest frequency (Hz)<input type="number" id="gl" value="59.65" step="0.01"></label>
+    <label>Output before event (MW)<input type="number" id="g0" value="70" step="0.1"></label>
+    <label>Output 20 s after lowest point (MW)<input type="number" id="g1" value="76" step="0.1"></label>
+   </div>
+   <div class="out" id="gout"></div><p id="gtxt"></p>
+  </div>
+  <div class="card">
+   <h3>From flag to penalty</h3>
+   <ol class="flow">
+    <li><span><b>Flag.</b> The ECO's monitoring system flags a probable breach from IEMOP and NGCP data (most data due D+1). Validation runs daily.</span></li>
+    <li><span><b>Notice.</b> ROC: a weekly Non-Compliance Notice; reply within 5 business days. Conformance: a Notice of Breach by the end of the month after the monitoring period.</span></li>
+    <li><span><b>Reassess.</b> Conformance only: file a Request for Reassessment within 10 calendar days, with a notarised certification. Late or incomplete filings are dismissed; the ECO decides within 15 days. No further reconsideration or appeal.</span></li>
+    <li><span><b>Report.</b> A Compliance Monitoring and Assessment Report, plus a Notice of Specified Penalty if a breach is found.</span></li>
+    <li><span><b>Settle.</b> No reserve payment for breached spot intervals: IEMOP deducts it in the next preliminary statement, if the non-compliance list arrives in time.</span></li>
+    <li><span><b>Pay.</b> Penalty billed within 5 business days of the notice; pay within 15 business days. Late payment adds legal interest; ignoring remedial measures costs ₱100,000.</span></li>
+   </ol>
+  </div>
+ </div>
+
+ <div class="card calc" style="margin-top:24px">
+  <h3>Penalty estimator</h3>
+  <p class="note">ASMM 8.1.2. Level is set by breach count per facility, per reserve type, per billing period, and resets every period. Conformance penalty: 50% × scheduled capacity in kWh for the interval (MW × 1,000 ÷ 12) × applicable rate. This is my reading of the formula; confirm with the ECO.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+   <label>Breach type<select id="pt"><option value="rcs">Conformance standards</option><option value="roc">Reserve offer capacity</option></select></label>
+   <label>Reserve type<select id="pr"><option value="3">Regulating · ₱3.00/kWh</option><option value="2.25">Contingency · ₱2.25/kWh</option><option value="1.25">Dispatchable · ₱1.25/kWh</option></select></label>
+   <label>Scheduled reserve (MW)<input type="number" id="pc" value="20"></label>
+   <label>Breach intervals this period<input type="number" id="pn" value="30" min="0"></label>
+  </div>
+  <div class="lv" id="plv"></div>
+  <div class="out" id="pout2" style="margin-top:12px"></div><p id="ptxt"></p>
+ </div>
+</div></section>
+
+<style>#wrong{background:var(--card)}#wrong .card{background:var(--bg)}</style>
+<section class="band" id="wrong"><div class="wrap">
+ <h2>When things go wrong</h2>
+ <div class="grid rules">
+  <div class="card"><h3>Market intervention</h3><p>Declared by the <b>System Operator</b> when the grid is in an alert or emergency state from a security threat, force majeure or emergency (or by the MO for business-continuity drills). The SO takes control of dispatch; settlement uses the <b>administered price</b>.</p></div>
+  <div class="card"><h3>Market suspension</h3><p>Only the <b>ERC</b> can suspend the market, for natural calamities or after the President declares a national or international security emergency. The market stays suspended until the ERC says it resumes. This happened for real from 26 March to 1 May 2026, during a national energy emergency, with a Modified Administered Price in place. Within 15 working days of resumption, the SO and MO must report to the Market Surveillance Committee, DOE and ERC; the MSC then assesses the event within 10 business days (Rules 6.9–6.10).</p></div>
+  <div class="card"><h3>Pricing errors</h3><p>If prices are wrong because of bad inputs, load shedding or constraint violations, the MO issues a pricing error notice and re-runs pricing. If an RTD run fails, the hour-ahead projection result is used.</p></div>
+  <div class="card"><h3>Price safeguards</h3><p><b>Offer price cap</b> ₱32,000/MWh (from your study guide; not in the uploaded official documents). <b>Secondary price cap</b> ₱7,423/MWh since the ERC's December 2025 revision, applied when the 72-hour rolling average price exceeds ₱12,413/MWh. Reserve offers have an interim cap of ₱25,000/MWh (December 2024); the ERC has proposed lowering it to ₱9,000/MWh.</p></div>
+  <div class="card"><h3>Must-run units</h3><p>After reserves are used up, the SO may run a unit out of merit for security. It is compensated under an ERC-approved methodology and the cost is recovered from the market.</p></div>
+  <div class="card"><h3>Disputes</h3><p>Handled through the Dispute Resolution Administrator: negotiation, then accredited mediators, then accredited arbitrators (Rules 7.3).</p></div>
+ </div>
+</div></section>
+
+<style>
+#penalty .card{background:var(--bg)}
+.mx td,.mx th{white-space:normal}
+.mx td:first-child{font-weight:700}
+.lvrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.lvrow div{border-radius:10px;padding:10px;background:var(--card);border:2px solid transparent}.lvrow div.on{border-color:var(--sun);background:light-dark(#fff6d1,#3a3010)}
+.lvrow b{display:block;font:800 17px Archivo,sans-serif}
+@media(max-width:600px){.lvrow{grid-template-columns:1fr}}
+</style>
+<section class="band" id="penalty"><div class="wrap">
+ <h2>Penalties: what a breach costs</h2>
+ <p class="lead">The Penalty Manual (Issue 3.0, effective 13 February 2024) covers breaches of the WESM Rules, the Retail Rules and their manuals. Each count of breach is assessed per facility and per period. PEMC's Enforcement and Compliance Office monitors, and the PEMC President signs every notice. Reserve providers' offer and conformance breaches follow the AS Monitoring Manual's own scheme, shown in the Reserves section.</p>
+ <div class="grid rules">
+  <div class="card"><h3>Level 1 · Reprimand</h3><p>A Notice of Reprimand naming the breach and any remedial measures. No money.</p></div>
+  <div class="card"><h3>Level 2 · Financial penalty</h3><p>A fixed amount or formula per count. Once the count reaches Level 2, it applies to <b>every</b> count in the reference period.</p></div>
+  <div class="card"><h3>Level 3 · Escalated</h3><p>Normally twice Level 2, applied only to the counts <b>above</b> the Level 2 band.</p></div>
+  <div class="card"><h3>Suspension, deregistration</h3><p>Only in extreme cases where the breach continues and threatens grid security. Applies only to the facility or membership category in breach.</p></div>
+ </div>
+ <div class="two" style="margin-top:24px">
+  <div class="card calc">
+   <h3>Penalty calculator</h3>
+   <p class="note">Penalty Manual Table 1 and Sections 4.6 and 5. Counts reset every billing month for hourly and per-interval obligations.</p>
+   <label>Breach<select id="pbr"></select></label>
+   <label>Counts of breach in the reference period<input type="number" id="pcn" value="4" min="0"></label>
+   <div class="lvrow" id="plv2"></div>
+   <div class="out" id="pamt" style="margin-top:12px"></div><p id="pexp"></p>
+   <p class="note">The manual counts offer and nomination breaches per trading hour; for SO instructions this calculator assumes one count per dispatch interval. Two things can change the level: a breach during a grid emergency, market suspension, intervention or excess generation moves it up; self-reporting before the ECO finds it moves it one level down.</p>
+  </div>
+  <div>
+   <h3>Frequency of occurrence matrix</h3>
+   <div class="scroll"><table class="stack mx"><thead><tr><th>Obligation</th><th>Level 1</th><th>Level 2</th><th>Level 3</th></tr></thead><tbody>
+    <tr><td>Per dispatch interval</td><td>24× or less in the billing month</td><td>25× to 50×</td><td>51× or more</td></tr>
+    <tr><td>Hourly (settlement interval)</td><td>2× or less in the billing month</td><td>3× to 5×</td><td>6× or more</td></tr>
+    <tr><td>Weekly</td><td>1× in 12 months</td><td>1× in 4 weeks and more than 1× in 12 months</td><td>More than 1× in 4 weeks</td></tr>
+    <tr><td>Monthly to annual</td><td>First time</td><td>Every later occurrence</td><td>From the third consecutive period</td></tr>
+    <tr><td>One-time deadline</td><td></td><td>4 to 30 business days late</td><td>More than 30 business days late</td></tr>
+   </tbody></table></div>
+  </div>
+ </div>
+ <h3 style="margin-top:26px">Common breaches and amounts (Penalty Manual Section 5)</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Breach</th><th>How it is counted</th><th>Level 2</th><th>Level 3</th></tr></thead><tbody>
+  <tr><td>No valid generation or reserve offer, or offer below Pmax or available capacity</td><td>Per trading hour with the failure in 3 or more intervals</td><td class="k">₱10,000</td><td class="k">₱20,000</td></tr>
+  <tr><td>No valid nomination (non-scheduled, must or priority dispatch)</td><td>Same as above</td><td class="k">₱1,000</td><td class="k">₱2,000</td></tr>
+  <tr><td>Must dispatch forecast accuracy (MAPE or Perc95 missed)</td><td>Per standard missed, per year</td><td class="k">₱500,000</td><td class="k">₱1,000,000</td></tr>
+  <tr><td>Dispatch conformance during impending excess generation</td><td>Per interval</td><td>|Nodal price × (deviation − threshold)|</td><td>Twice that</td></tr>
+  <tr><td>Not following SO dispatch, re-dispatch or emergency instructions</td><td>Per breach; Level 3 during emergencies, intervention or suspension</td><td class="k">₱10,000</td><td class="k">₱20,000</td></tr>
+  <tr><td>Late or missing data, reports or notices (e.g. material adverse change, meter fault within 3 hours)</td><td>Per breach</td><td class="k">₱5,000</td><td class="k">₱10,000</td></tr>
+  <tr><td>Generating after the test and commissioning period expires</td><td>Per breach</td><td>₱100/MWh × metered energy</td><td>₱200/MWh × metered energy</td></tr>
+  <tr><td>Not applying for commercial operations registration after the COC</td><td>From the first day of delay</td><td>₱10,000 + ₱1,000 a day</td><td>₱2,000 a day more</td></tr>
+  <tr><td>Not paying a penalty on time</td><td>Automatic</td><td colspan="2">Penalty interest at the legal rate</td></tr>
+  <tr><td>Not meeting a margin call</td><td>Automatic</td><td colspan="2">Suspension and deregistration</td></tr>
+ </tbody></table></div>
+ <div class="two" style="margin-top:24px">
+  <div class="card"><h3>Paying and challenging</h3>
+   <p>The MO bills within <b>3 business days</b> of the notice; pay within <b>12 business days</b>. Notices take effect on issue, even if challenged.</p>
+   <p>Request reconsideration from the ECO within <b>15 business days</b>, under oath, signed by your WESM Compliance Officer; the ECO resolves within 15 business days. Appeal to the Compliance Committee within <b>10 business days</b>; its decision, within 30 working days, is final. Penalties cannot go to WESM dispute resolution.</p>
+  </div>
+  <div class="card"><h3>Exemptions and where the money goes</h3>
+   <p>No penalties in your first month of membership, or in the first month of a new rule, unless the DOE sets a longer transition. Collected penalties and interest are distributed to electricity end-users under DOE- and ERC-approved guidelines.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+#sources{background:var(--card)}
+.upd{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:10px}
+.upd li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.upd .d{font:800 16px Archivo,sans-serif;color:var(--blue);white-space:nowrap}
+.upd .new{border-left:5px solid var(--sun)}
+.upd p{margin:.2em 0 0}
+@media(max-width:600px){.upd li{grid-template-columns:1fr;gap:4px}}
+.rbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.rbar input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;flex:1 1 220px;max-width:360px}
+.rbar button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.rc{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.rc .pub{font-size:13.5px;color:var(--mute);font-weight:600}
+.rc b{font-family:Archivo,sans-serif;font-size:17px;line-height:1.25}
+.rc p{margin:0;font-size:15px;flex:1}
+.rc a{align-self:flex-start;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+</style>
+<section class="band" id="sources"><div class="wrap">
+ <h2>Sources and updates</h2>
+ <p class="lead">The market rules change often. Here is what has changed recently and what is now reflected in this hub, followed by the official sites to check before you rely on any figure. Last checked 18 December 2026; PEMC lists every document used here as current.</p>
+ <h3>What's changed</h3>
+ <ul class="upd">
+  <li class="new"><span class="d">11 Dec 2026</span><span><b>KPSPP urgent amendments took effect, now reflected here.</b><p>Under PEM Board Resolution No. 2026-103-03, the WESM Rules, Dispatch Protocol (Issue 25.1) and Billing and Settlement Manual (Issue 16.1) add rules for the Kalayaan Pumped-Storage Hydro plant: dispatch under a DOE Operating Protocol, ₱0 reserve offers, its own settlement mechanism, and shortfall/flowback charges shown separately on statements. Timetable, offer, Pmin and conformance rules are unchanged. <a href="https://www.wesm.ph/market-governance/rules-change/current-market-rules-and-manual" target="_blank" rel="noopener">Current rules and manuals</a></p></span></li>
+  <li><span class="d">Rules update</span><span><b>Preliminary statements now count business days.</b><p>The current WESM Rules give the MO 7 business days after the billing period to issue preliminary statements (previously 7 days). The billing calendar above uses the new count.</p></span></li>
+  <li><span class="d">Nov 2026</span><span><b>Draft secondary price caps for the reserve market.</b><p>The ERC posted a draft framework (ERC Case No. 2026-023 RM) that would give each reserve type its own trigger and cap.</p></span></li>
+  <li><span class="d">Jul 2026</span><span><b>Lower reserve offer cap proposed.</b><p>An ERC draft resolution would cut the reserve offer price cap to ₱9,000/MWh from the interim ₱25,000/MWh set in December 2024, keeping the floor at ₱0.</p></span></li>
+  <li><span class="d">1 May 2026</span><span><b>WESM trading resumed nationwide.</b><p>The ERC lifted the suspension across Luzon, Visayas and Mindanao and said it could suspend again if conditions warrant.</p></span></li>
+  <li><span class="d">Apr 2026</span><span><b>Urgent amendment to the AS Monitoring Manual (not yet in this hub).</b><p>RCC Resolution No. 2026-03 (23 April, approved by the PEM Board on 29 April) adds a condition for when a frequency driven event counts. Check it before using the governor calculator above. <a href="https://www.wesm.ph/market-governance/rules-change/status-of-proposals/view-proposal-details/29" target="_blank" rel="noopener">Proposal details</a></p></span></li>
+  <li><span class="d">11 Apr 2026</span><span><b>Dispatch Protocol Issue 25.0 took effect.</b><p>Stricter process for disputing the Dispatch Instruction Report (DOE DC2026-03-0009): 14 calendar days, notarised supporting documents, one revalidation. Now covered in Dispatch rules.</p></span></li>
+  <li class="new"><span class="d">Mar 2026</span><span><b>First nationwide market suspension under the 5-minute market.</b><p>Executive Order No. 110 (24 March) declared a national energy emergency over the Middle East conflict. The ERC suspended the WESM from 26 March and set a Modified Administered Price (Resolution No. 10, s. 2026), including a fixed ₱6,000/MWh for coal plants. <a href="https://www.lawphil.net/executive/execord/eo2026/eo_110_2026.html" target="_blank" rel="noopener">EO 110</a> · <a href="https://www.iemop.ph/?p=329360" target="_blank" rel="noopener">IEMOP notice</a></p></span></li>
+  <li><span class="d">Dec 2025</span><span><b>Secondary price cap raised.</b><p>ERC Resolution No. 26, s. 2025 set the cap at ₱7,423/MWh, applied when the 72-hour rolling average price exceeds ₱12,413/MWh (previously ₱6,245 and ₱9,000).</p></span></li>
+ </ul>
+ <h3>Resource library</h3>
+ <div class="rbar"><input type="search" id="rq" placeholder="Search sources, e.g. prices, grid code" aria-label="Search sources"><span id="rchips" style="display:contents"></span></div>
+ <div class="rgrid" id="rlist"></div>
+ <p class="note" style="margin-top:14px">Links open the publisher's own site. Most are official PEMC, IEMOP, NGCP, DOE, ERC or Senate pages; the Grid Code copy is hosted on the UN ESCAP Asia Pacific Energy Portal.</p>
+</div></section>
+
+
+<style>.cta{background:var(--deep);color:#fff}.cta .wrap{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cta h2{color:#fff;margin:0}.cta p{color:#cfdcff;margin:.4em 0 0}.cta a{background:var(--sun);color:#1b1500;font-weight:800;text-decoration:none;border-radius:12px;padding:14px 26px;font-size:18px}</style>
+<section class="band cta" id="quiz"><div class="wrap"><div><h2>Ready to test yourself?</h2><p>121 questions across nine topics, a fresh random set every round, with a score breakdown and review.</p></div><a href="#practice">Open the practice hub →</a></div></section>
+
+<section class="band" id="gloss"><div class="wrap">
+ <h2>Glossary</h2>
+ <label for="gq" class="note">Search terms</label>
+ <input type="search" id="gq" placeholder="Try RTD, BCQ or Pmin" style="min-height:44px;width:100%;max-width:420px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;margin:4px 0 16px">
+ <div class="scroll"><table class="stack"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody id="gtb"></tbody></table></div>
+ <p class="note" style="margin-top:20px">Sources: WESM Rules (as of 11 Dec 2026); WESM Dispatch Protocol Issue 25.1 and Billing and Settlement Manual Issue 16.1 (effective 11 Dec 2026); WESM Penalty Manual Issue 3.0 (effective 13 Feb 2024); WESM Ancillary Services Monitoring Manual Issue 1.2 (effective 12 Dec 2024); WESM Energy Trading Study Guide; DOE, IEMOP and ERC announcements on the 5-minute market, reserve market, price caps and the 2026 market suspension.</p>
+</div></section>
+
+</div>
+<style>
+.phead{background:var(--deep);color:#fff}
+.phead h1{font-size:clamp(34px,4.6vw,52px);color:#fff;margin-top:14px}.phead p{color:#d6e2ff}
+.back{color:var(--sun);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.stats div{background:#0b2a63;border-radius:12px;padding:12px 14px}.stats b{display:block;font:800 clamp(24px,3vw,32px)/1.1 Archivo,sans-serif;color:var(--sun);font-variant-numeric:tabular-nums}.stats span{font-size:14px;color:#cfdcff}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}}
+.qwrap{max-width:860px}
+.tchips{display:flex;flex-wrap:wrap;gap:8px}.tchips button[aria-pressed=true],.seg2 button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tchips small{opacity:.75;margin-left:4px}
+.seg2{display:flex;flex-wrap:wrap;gap:8px}
+.setrow{margin:0 0 22px}.setrow h3{margin-bottom:10px}
+.start{background:var(--sun);color:#1b1500;border:0;font-weight:800;font-size:18px;padding:0 26px;min-height:52px}
+.linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;padding:0 6px}
+.prog{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin:6px 0 18px;border:1px solid var(--line)}.prog i{display:block;height:100%;background:var(--blue);transition:width .25s}
+.qtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14.5px}
+.qt2{font:700 clamp(20px,2.4vw,24px)/1.3 Archivo,sans-serif;margin:6px 0 16px;text-wrap:balance}
+.opts2{display:grid;gap:10px}.opts2 button{text-align:left;padding:12px 16px;min-height:52px;font-size:16.5px;background:var(--card)}
+.opts2 button:hover{border-color:var(--blue)}
+.opts2 button.right{background:var(--ok);color:#fff;border-color:var(--ok)}.opts2 button.wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fb2{margin-top:14px;min-height:3.2em}
+.nav2{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.nav2 .start{font-size:16px;min-height:46px}
+.bigs{font:800 clamp(48px,7vw,72px)/1 Archivo,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums}
+.tb{display:grid;grid-template-columns:11em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.tb .tr{height:14px;background:var(--card);border-radius:99px;overflow:hidden;border:1px solid var(--line)}.tb .tr i{display:block;height:100%;background:var(--blue)}
+@media(max-width:520px){.tb{grid-template-columns:7.5em minmax(0,1fr) 3.8em}}
+.miss details{border-bottom:1px solid var(--line);padding:10px 0}.miss summary{cursor:pointer;font-weight:600;min-height:32px}
+.miss p{margin:.4em 0 0}.ok2{color:var(--ok);font-weight:700}
+</style>
+<div id="quizView" hidden>
+ <header class="band phead"><div class="wrap">
+  <a href="#hub" class="back">← Back to the learning hub</a>
+  <h1>Practice hub</h1>
+  <p>121 questions drawn from the WESM Rules, Dispatch Protocol, Billing and Settlement Manual, Penalty Manual and Ancillary Services Monitoring Manual. Every round is a fresh random set, with answers shuffled.</p>
+  <div class="stats" id="qstats"></div>
+ </div></header>
+ <section class="band"><div class="wrap qwrap">
+  <div id="qsetup">
+   <div class="setrow"><h3>Topics</h3><div class="tchips" id="qtopics"></div></div>
+   <div class="setrow"><h3>Length</h3><div class="seg2" id="qlen"></div></div>
+   <div class="setrow"><h3>Mode</h3><div class="seg2" id="qmode"><button aria-pressed="true" data-v="learn">Learn: see the answer after each question</button><button aria-pressed="false" data-v="exam">Exam: answers revealed at the end</button></div></div>
+   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="start" id="qgo">Start round</button><span class="note" id="qhint"></span></div>
+   <p style="margin-top:22px"><button class="linkbtn" id="qreset">Reset my progress</button></p>
+  </div>
+  <div id="qrun" hidden aria-live="polite"></div>
+  <div id="qres" hidden></div>
+ </div></section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const peso=n=>'₱'+Math.round(n).toLocaleString('en-PH');
+
+/* Trading loop */
+const loop=[
+ ['Register','Trading participant','Register each generating unit, load point and ancillary service capability with IEMOP, get an ERC Certificate of Compliance, sign the participant agreement, and post prudential security.'],
+ ['Offer','Traders via the MPI','Send priced offers, demand bids, reserve offers or MW nominations for each resource, inside the 7-day open market window. The latest valid submission counts.'],
+ ['Project','Market Operator','Week-ahead, day-ahead and hour-ahead runs give indicative schedules and prices so everyone can plan. They are not binding.'],
+ ['Dispatch','MO computes, SO instructs','Every 5 minutes the RTD run produces security-constrained energy and reserve schedules and ex-ante nodal prices. NGCP implements them and re-dispatches when conditions change.'],
+ ['Meter','Metering services provider','Meters record what each node actually injected or withdrew. These metered quantities, not the dispatch targets, are what gets settled.'],
+ ['Settle','IEMOP to members','Interval amounts roll into hourly settlement intervals and a monthly billing period. Preliminary, then final statements; pay by the 25th; get paid the next working day.']
+];
+let cur=3;
+const ring=$('ring'),cx=300,cy=235,R=170;
+ring.innerHTML='<circle cx="300" cy="235" r="170" fill="none" stroke="#3d66b5" stroke-width="3" stroke-dasharray="6 8"/><text x="300" y="228" text-anchor="middle" fill="#f4c20d" font-family="Archivo, sans-serif" font-weight="800" font-size="34">5 min</text><text x="300" y="256" text-anchor="middle" fill="#cfdcff" font-family="Public Sans, sans-serif" font-size="15">288 intervals a day</text>'+
+ loop.map((s,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);return `<g class="st" data-i="${i}" tabindex="0" role="button" aria-label="${s[0]}"><circle cx="${x}" cy="${y}" r="48"/><text x="${x}" y="${y-4}" text-anchor="middle">${i+1}</text><text x="${x}" y="${y+15}" text-anchor="middle">${s[0]}</text></g>`}).join('');
+const showLoop=i=>{cur=i;ring.querySelectorAll('.st').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));const s=loop[i];$('detail').innerHTML=`<h3>${i+1}. ${s[0]}</h3><div class="who">${s[1]}</div><p>${s[2]}</p>`};
+ring.querySelectorAll('.st').forEach(g=>{g.addEventListener('click',()=>showLoop(+g.dataset.i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showLoop(+g.dataset.i)}})});
+showLoop(cur);
+
+/* Players */
+const players=[
+ ['PEMC','Governance arm','gov','Private non-profit; its PEM Board sets WESM policy and guidelines, runs enforcement and the rules change process.'],
+ ['IEMOP','Market Operator','gov','Runs the Market Management System: projections, RTD scheduling and pricing, billing, settlement and prudential monitoring.'],
+ ['NGCP','System Operator','gov','Keeps the grid secure in real time: issues dispatch and re-dispatch instructions, AGC commands, declares market intervention.'],
+ ['Market Surveillance Committee','PEMC committee','gov','Monitors market behaviour, designs the penalty levels and reports on every market suspension or intervention.'],
+ ['Compliance Committee','PEMC committee','gov','Reviews ECO investigation reports and decides appeals against penalties; its decisions are final.'],
+ ['DOE','Policy','reg','Approves the WESM Rules, Market Manuals and timetable changes through Department Circulars.'],
+ ['ERC','Regulator','reg','Approves the price methodology and price caps, and is the only body that can suspend the market.'],
+ ['Generation companies','Sellers','trade','Submit offers or nominations per unit and follow dispatch within conformance standards.'],
+ ['Customers','Buyers','trade','Distribution utilities, directly connected customers and suppliers buy at their pricing zone and may submit demand bids.'],
+ ['Retail suppliers','Intermediaries','trade','Buy from the WESM or bilaterally and sell to contestable customers under retail competition.'],
+ ['Ancillary service providers','Reserve sellers','trade','Certified units or interruptible loads offering regulating, contingency or dispatchable reserve.'],
+ ['Metering services providers','Data','trade','Install and keep revenue meters and supply metered data for settlement.']
+];
+const groups=[['all','Everyone'],['gov','Runs the market'],['reg','Regulates'],['trade','Trades']];
+let pg='all';
+const drawP=()=>{$('pchips').innerHTML=groups.map(g=>`<button aria-pressed="${g[0]===pg}" data-g="${g[0]}">${g[1]}</button>`).join('');$('plist').innerHTML=players.filter(p=>pg==='all'||p[2]===pg).map(p=>`<div class="card pl"><b>${p[0]}</b><span class="r">${p[1]}</span><p>${p[3]}</p></div>`).join('')};
+$('pchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pg=b.dataset.g;drawP()}});drawP();
+
+/* Timetable */
+$('frames').innerHTML=[['WAP','Week-ahead','Runs daily at 09:00. Hourly, covering D+1 to D+7. Offers in before 08:45; results out before 11:00.'],['DAP','Day-ahead','Runs every hour, to midnight today (runs before noon) or midnight tomorrow (from noon).'],['HAP','Hour-ahead','Runs every interval, covering the next 12 dispatch intervals.'],['RTD','Real-time dispatch','Runs every 5 minutes for one interval. Binding schedules and prices.']].map(f=>`<div class="card"><b>${f[0]}</b><div style="font-weight:700">${f[1]}</div><p style="margin:.4em 0 0;font-size:15px">${f[2]}</p></div>`).join('');
+const steps=[[-9,'Gate closes for traders','Last moment to submit or revise offers, bids and nominations used in this RTD run.'],[-7,'SO inputs and load forecast in','Outages, contingencies, over-riding constraints, reserve needs, real-time data. MO executes the RTD run.'],[-2,'Results published','Energy and reserve schedules and prices posted on the MPI; schedules and merit order table sent to NGCP.'],[0,'Interval starts','Units ramp toward their MW target. AGC units follow SO commands.'],[5,'Interval ends','Each unit should be at its target. Meters record the actual flow for settlement.']];
+const drawT=()=>{const t=+$('clk').value;$('clkv').textContent=(t>0?'+':t<0?'−':'')+Math.abs(t)+' min';let nowI=-1;steps.forEach((s,i)=>{if(t>=s[0])nowI=i});$('sched').innerHTML=steps.map((s,i)=>`<li class="${i===nowI?'now':i<nowI?'done':''}"><span class="t">${s[0]>0?'+':s[0]<0?'−':''}${Math.abs(s[0])} min</span><span><b>${s[1]}</b><small>${s[2]}</small></span></li>`).join('')};
+$('clk').addEventListener('input',drawT);drawT();
+
+/* Merit order */
+const units=[['Solar (must dispatch)',300,0,1],['Geothermal (priority)',400,0,1],['Coal A',1200,3500],['Coal B',800,4200],['Gas CCGT',900,5600],['Oil peaker',400,9800],['Diesel peaker',300,14500]];
+const maxCap=units.reduce((a,u)=>a+u[1],0);
+const drawM=()=>{const d=+$('dem').value;$('demv').textContent=d.toLocaleString()+' MW';let left=d,price=null,marg='';
+ $('bars').innerHTML=units.map(u=>{const take=Math.max(0,Math.min(u[1],left));left-=take;const isM=take>0&&(left<=0)&&take<=u[1]&&price===null;if(isM){price=u[3]?0:u[2];marg=u[0]}return `<div class="bar ${isM?'marg':''}"><span>${u[0]}</span><span class="tr"><span class="fl" style="display:block;width:${take/u[1]*100}%"></span></span><span class="p k">${u[3]?'price taker':peso(u[2])}</span></div>`}).join('');
+ if(d>maxCap){$('mcp').textContent='Short';$('mcp').style.color='var(--bad)';$('mtxt').textContent=`Demand is ${(d-maxCap).toLocaleString()} MW above all offers. Reserves, load shedding and price safeguards take over.`}
+ else{$('mcp').style.color='';$('mcp').textContent=peso(price)+'/MWh';const rev=units.filter(u=>!u[3]).length;$('mtxt').innerHTML=`<b>${marg}</b> is the marginal unit. Every dispatched unit is paid ${peso(price)}/MWh in this simple model, so cheaper units earn a margin over their offer.`}};
+$('dem').addEventListener('input',drawM);drawM();
+
+/* Two-node congestion */
+const L=600,pN=3000,pS=7000,svg=$('netsvg');
+const drawN=()=>{const lim=+$('lim').value;$('limv').textContent=lim+' MW';const flow=Math.min(L,lim),south=L-flow,cong=flow<L,priceS=cong?pS:pN,rent=(priceS-pN)*flow;
+ const W=svg.clientWidth||400,H=svg.clientHeight||300,x1=W*.18,x2=W*.82,y=H*.45,sm=W<420;
+ const node=(x,lab,price,mw,col)=>`<circle cx="${x}" cy="${y}" r="${sm?30:38}" fill="${col}"/><text x="${x}" y="${y+6}" text-anchor="middle" fill="#fff" font-family="Archivo, sans-serif" font-weight="800" font-size="${sm?14:17}">${lab}</text><text x="${x}" y="${y+(sm?56:66)}" text-anchor="middle" fill="currentColor" font-family="Archivo, sans-serif" font-weight="800" font-size="${sm?16:20}">${peso(price)}</text><text x="${x}" y="${y+(sm?76:88)}" text-anchor="middle" fill="currentColor" opacity=".7" font-size="13">${mw}</text>`;
+ svg.style.color=getComputedStyle(document.body).color;
+ svg.innerHTML=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${cong?'#e8452c':'#1d4fa6'}" stroke-width="${4+flow/60}" stroke-linecap="round"/><text x="${W/2}" y="${y-22}" text-anchor="middle" fill="currentColor" font-weight="700" font-size="14">${flow} MW${cong?' · at limit':''}</text>`+node(x1,'North',pN,'Coal makes '+flow+' MW','#1d4fa6')+node(x2,'South',priceS,south?'Oil makes '+south+' MW':'Load 600 MW',cong?'#c2410c':'#1d4fa6');
+ $('nres').innerHTML=`<div><span class="note">Load pays</span><b>${peso(priceS*L)}</b></div><div><span class="note">Generators get</span><b>${peso(pN*flow+priceS*south)}</b></div><div><span class="note">Surplus</span><b>${peso(rent)}</b></div>`};
+$('lim').addEventListener('input',drawN);const ro=new ResizeObserver(drawN);ro.observe($('net'));
+
+/* Conformance */
+const drawC=()=>{const r=Math.max(0,+$('rtd').value||0),a=Math.max(0,+$('act').value||0),up=r+Math.max(1,.015*r),lo=r-Math.max(1,.03*r);const span=Math.max(r*.12,6),mn=r-span,mx=r+span,pos=v=>Math.min(100,Math.max(0,(v-mn)/(mx-mn)*100));const ok=a<=up&&a>=lo;
+ $('b3').innerHTML=`<div class="z" style="left:${pos(lo)}%;width:${pos(up)-pos(lo)}%"></div><div class="m" style="left:${pos(r)}%"></div><div class="a" style="left:${pos(a)}%;background:${ok?'var(--ok)':'var(--bad)'};top:30px"></div>`;
+ $('ver').textContent=ok?'Compliant':'Outside the band';$('ver').style.color=ok?'var(--ok)':'var(--bad)';
+ $('vtxt').textContent=`Band ${lo.toFixed(2)} to ${up.toFixed(2)} MW. Deviation ${(a-r>=0?'+':'')}${(a-r).toFixed(2)} MW (${r?((a-r)/r*100).toFixed(2):'0'}%).${ok?'':' The reaction period of 4 intervals starts now.'}`};
+['rtd','act'].forEach(i=>$(i).addEventListener('input',drawC));drawC();
+
+/* Pmin */
+const pm={on:'Operate at Pmin for that next interval.',off:'Stay offline for that next interval.',su:'Keep following your start-up or shutdown profile under DPM Section 13.'};
+const seg=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)});
+seg('pseg',v=>$('pout').textContent=pm[v]);$('pout').textContent=pm.on;
+
+/* Billing calendar */
+const mon=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const today=new Date();
+for(let k=-3;k<=3;k++){const d=new Date(today.getFullYear(),today.getMonth()+k,1);const o=document.createElement('option');o.value=d.getFullYear()+'-'+d.getMonth();o.textContent=mon[d.getMonth()]+' '+d.getFullYear();if(k===0)o.selected=true;$('bm').appendChild(o)}
+const wd=d=>{const x=new Date(d);while(x.getDay()===0||x.getDay()===6)x.setDate(x.getDate()+1);return x};
+const fmt=d=>d.toLocaleDateString('en-PH',{weekday:'short',day:'numeric',month:'short'});
+const drawCal=()=>{const[y,m]=$('bm').value.split('-').map(Number);const end=new Date(y,m,25),start=new Date(y,m-1,26);const pre=(()=>{const d=new Date(y,m,25);let n=0;while(n<7){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return d})(),fin=wd(new Date(y,m,43)),pay=wd(new Date(y,m+1,25)),out=wd(new Date(pay.getFullYear(),pay.getMonth(),pay.getDate()+1));
+ $('cal').innerHTML=[['Billing period',fmt(start)+' – '+fmt(end)],['Preliminary statement','by '+fmt(pre)+' (7 business days)'],['Final statement','by '+fmt(fin)+' (18 days)'],['You pay','3:00 pm, '+fmt(pay)],['You get paid',fmt(out)+' (next working day)']].map(c=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')};
+$('bm').addEventListener('change',drawCal);drawCal();
+
+/* Settlement calc */
+let role='g';
+const drawS=()=>{const q=+$('sq').value||0,p=+$('sp').value||0,b=+$('bq').value||0,r=+$('rp').value||0;const amt=p*q-r*b;const g=role==='g';
+ $('sout').textContent=(amt>=0?(g?'Receive ':'Pay '):(g?'Pay ':'Receive '))+peso(Math.abs(amt));
+ $('stxt').innerHTML=`${peso(p)} × ${q} MWh − ${peso(r)} × ${b} MWh. Only the ${(q-b).toFixed(2)} MWh not covered by the contract is really exposed to the spot price${g?'; an over-contracted generator buys the shortfall from the spot market':'; an over-contracted customer is credited for the unused contract energy'}.`};
+['sq','sp','bq','rp'].forEach(i=>$(i).addEventListener('input',drawS));seg('role',v=>{role=v;drawS()});drawS();
+
+/* Governor response accuracy */
+const drawG2=()=>{const R=+$('gr').value||0,d=+$('gd').value||0,db=+$('gb').value||0,lo=+$('gl').value||0,m0=+$('g0').value||0,m1=+$('g1').value||0;
+ const prior=60-db,chg=prior-lo,gain=d>0?R/(d*60)*100:0,exp=gain*chg,act=m1-m0,qual=lo<prior-0.02;
+ if(!qual||exp<=0){$('gout').textContent='No qualifying event';$('gout').style.color='var(--mute)';$('gtxt').textContent=`Frequency must fall more than 0.02 Hz below ${prior.toFixed(2)} Hz (and last over 5 seconds) to count.`;return}
+ const acc=act/exp*100,ok=acc>=80;$('gout').textContent=acc.toFixed(1)+'% accuracy';$('gout').style.color=ok?'var(--ok)':'var(--bad)';
+ $('gtxt').innerHTML=`Static gain ${gain.toFixed(2)} MW/Hz × frequency change ${chg.toFixed(3)} Hz = expected ${exp.toFixed(2)} MW. Actual response ${act.toFixed(2)} MW. ${ok?'Meets':'Below'} the 80% standard${acc>120?'; capped at 120% when averaged':''}.`};
+['gr','gd','gb','gl','g0','g1'].forEach(i=>$(i).addEventListener('input',drawG2));drawG2();
+
+/* Penalty estimator */
+const drawPen=()=>{const t=$('pt').value,rate=+$('pr').value,mw=Math.max(0,+$('pc').value||0),n=Math.max(0,Math.floor(+$('pn').value||0));
+ $('pr').disabled=$('pc').disabled=t==='roc';
+ const lvl=n===0?0:n<=864?1:2,susp=n>1440;
+ $('plv').innerHTML=[['Level 1','1–864 intervals',lvl===1],['Level 2','Over 864 intervals · double rate',lvl===2],['Level 3','Over 1,440 intervals · Level 2 plus 1-month reserve market suspension',susp]].map(l=>`<div class="${l[2]?'on':''}"><b>${l[0]}</b>${l[1]}</div>`).join('');
+ const per=t==='roc'?(lvl===2?2000:1000):0.5*mw*1000/12*rate*(lvl===2?2:1),tot=per*n;
+ $('pout2').textContent=n?peso(tot):'No penalty';
+ $('ptxt').textContent=n?`${peso(per)} per breached interval × ${n.toLocaleString()} intervals.${susp?' Suspension from the reserve market for one month; energy trading continues.':''} Level 2 in three months, consecutive or not, leads to deregistration as a provider.`:'Enter the number of breached intervals.'};
+['pt','pr','pc','pn'].forEach(i=>$(i).addEventListener('input',drawPen));drawPen();
+
+
+/* Glossary */
+const gl=[['AGC','Automatic Generation Control: SO equipment that adjusts unit output to hold frequency and schedule.'],['Administered price','Price imposed by the MO for settlement during market intervention or suspension.'],['BCQ','Bilateral contract quantity declared to the MO so that contracted energy is netted out of spot settlement.'],['Billing period','26th of one month to the 25th of the next.'],['Constraint violation coefficient','Penalty value in the dispatch model when a constraint cannot be met; can trigger pricing re-runs.'],['Customer pricing zone','Group of customer nodes that share a zonal energy price.'],['DAP','Day-ahead projection, run every hour.'],['Dispatch interval','Five-minute period; the unit of scheduling and pricing.'],['Ex-ante price','Price calculated and published before the interval it applies to.'],['HAP','Hour-ahead projection, run every interval for the next 12 intervals.'],['Market intervention','SO action in an alert or emergency state; administered price used.'],['MDOM','Market dispatch optimisation model that produces schedules and prices.'],['MMS','Market Management System run by IEMOP.'],['MPI','Market Participant Interface: where traders submit offers and read results.'],['Must-run unit (MRU)','Unit run out of merit for security after ancillary services are exhausted.'],['Nodal energy dispatch price','Shadow price of the energy balance at a market trading node.'],['Open market window','Today plus the next 7 days, when submissions can be made or changed.'],['Pmin','Minimum stable load of a generating unit.'],['Pmax','Maximum stable load of a generating unit.'],['Reaction period','Four intervals to return within the dispatch band.'],['RTD','Real-time dispatch: the binding 5-minute run.'],['Secondary price cap','Lower cap applied after sustained high prices.'],['Settlement interval','One hour; interval amounts are aggregated into it.'],['STDI','Start time of the dispatch interval; timetable deadlines count back from it.'],['WAP','Week-ahead projection, run daily at 09:00.'],['KPSPP','Kalayaan Pumped-Storage Hydro Power Plant Phases I and II, governed since December 2026 by a DOE Operating Protocol and its own settlement mechanism.'],['Dispatch Instruction Report','The SO\'s record of dispatch instructions; generators can dispute it within 14 calendar days.'],['Available capacity','Registered Pmax less outages, deratings, generator technical constraints and weather damage.'],['Generator technical constraint','Equipment or resource limits such as start-up issues, ambient temperature, water levels, steam quality or fuel unavailability.'],['Interruptible Load Program','Customers voluntarily de-load during expected shortages; their contracts can be re-declared for settlement.'],['Line rental','BCQ × the price difference between the seller\'s node and the reference node, split into losses and congestion.'],['Additional compensation','Payment covering fuel and variable O&M costs not met by the market price during suspension, intervention or must-run.'],['Maximum exposure','The security a member must post, set each year for one billing period.'],['Notice of Reprimand','A Level 1 penalty notice with no money involved.'],['Penalty interest','The legal interest rate charged on unpaid financial penalties.'],['ASPA','Ancillary Services Procurement Agreement between a provider and NGCP.'],['ECO','Enforcement and Compliance Office of PEMC, which monitors providers and issues notices.'],['GCM','Governor Control Mode: the unit responds to frequency automatically through its governor.'],['Deadband','Frequency band around 60 Hz in which a governor does not respond.'],['Speed droop','How much output changes for a given change in frequency; 5% or lower required.'],['ROC compliance','Rule that providers offer their full certified reserve capacity in every registered category.'],['Reserve amount adjustment','Deduction of reserve payments for intervals found in breach.'],['Notice of Specified Penalty','PEMC notice directing a provider to pay a penalty or serve a suspension.'],['WMOT','WESM merit order table sent to the SO to guide constraining units on or off.']];
+const drawG=()=>{const s=$('gq').value.trim().toLowerCase();const r=gl.filter(g=>!s||(g[0]+' '+g[1]).toLowerCase().includes(s));$('gtb').innerHTML=r.length?r.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td></tr>`).join(''):'<tr><td colspan="2">No match. Try a shorter word.</td></tr>'};
+$('gq').addEventListener('input',drawG);drawG();
+
+
+/* Penalty Manual calculator */
+const PBR=[['Offer not equal to available capacity (per hour)','h',10000],['Missing nomination (per hour)','h',1000],['Not following SO instructions (per interval)','i',10000],['Late data, report or notice (occasional)','o',5000]];
+$('pbr').innerHTML=PBR.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join('');
+const drawPen2=()=>{const b=PBR[+$('pbr').value],n=Math.max(0,Math.floor(+$('pcn').value||0)),l2=b[2],l3=l2*2;
+ const band=b[1]==='h'?[2,5]:b[1]==='i'?[24,50]:[6,Infinity];
+ const lvl=n===0?0:n<=band[0]?1:n<=band[1]?2:3;
+ const lab=b[1]==='o'?['6× or less in 12 months','More than 6× in 12 months','No Level 3']:[`Up to ${band[0]}×`,`${band[0]+1}× to ${band[1]}×`,`${band[1]+1}× or more`];
+ $('plv2').innerHTML=['Level 1 · Reprimand','Level 2','Level 3'].map((t,i)=>`<div class="${lvl===i+1?'on':''}"><b>${t}</b>${lab[i]}</div>`).join('');
+ const amt=lvl<2?0:lvl===2?n*l2:band[1]*l2+(n-band[1])*l3;
+ $('pamt').textContent=n?(lvl===1?'Reprimand only':peso(amt)):'No breach';
+ $('pexp').textContent=lvl===2?`${n} × ${peso(l2)}: Level 2 applies to every count.`:lvl===3?`First ${band[1]} counts × ${peso(l2)} + ${n-band[1]} × ${peso(l3)}: Level 3 applies only to counts above ${band[1]}.`:lvl===1?'A Notice of Reprimand, with any remedial measures.':'Enter the number of counts.'};
+['pbr','pcn'].forEach(i=>$(i).addEventListener('input',drawPen2));drawPen2();
+
+/* Resource library */
+const RES=[
+ ['rules','PEMC','Current market rules and manuals','The latest WESM Rules, Dispatch Protocol and every market manual, with issue numbers and posting dates.','https://www.wesm.ph/market-governance/rules-change/current-market-rules-and-manual'],
+ ['rules','PEMC','WESM Rules and Manuals library','Full download library, plus the map of how the rules and manuals relate.','https://www.wesm.ph/library/downloads/view-download/documents/market-rules-and-market-manuals/market-rules-and-manuals'],
+ ['rules','PEMC','Definition of Terms, Issue 8.0','Every defined term from the WESM Rules, Retail Rules and manuals in one document (posted 13 Feb 2026).','https://www.wesm.ph/downloads/download/TWFya2V0IFJlcG9ydHM=/NDA1NA=='],
+ ['rules','PEMC','Penalty Manual and Billing and Settlement Manual','Both are listed on the current rules page: Penalty Manual Issue 3.0 and Billing and Settlement Issue 16.1.','https://www.wesm.ph/market-governance/rules-change/current-market-rules-and-manual'],
+ ['rules','PEMC','Status of rules change proposals','Track amendments from proposal to DOE approval, including the Pmin and FDE changes.','https://www.wesm.ph/market-governance/rules-change/status-of-proposals'],
+ ['data','IEMOP','Market Data','RTD, hour-ahead, day-ahead and week-ahead prices, schedules, offers, congestion, and post-market settlement prices.','https://www.iemop.ph/?p=68'],
+ ['data','IEMOP','Monthly Market Operations Highlights','Monthly summaries of demand, supply, prices and notable events since 2020.','https://www.iemop.ph/market_reports_category/monthly-market-operations-highlights/'],
+ ['data','IEMOP','Annual Reports','Yearly review of WESM outcomes, including the co-optimised energy and reserve market.','https://www.iemop.ph/publications-category/annual-report/'],
+ ['data','PEMC','Quarterly Market Assessment Reports','Independent assessment of market efficiency and competitiveness by PEMC\'s Market Assessment Group.','https://www.wesm.ph/market-outcomes/market-assessment-reports/quarterly-market-assessment-report'],
+ ['data','PEMC','Market Assessment Reports','Weekly, monthly and annual assessments, including pivotal plants and price behaviour.','https://www.wesm.ph/market-outcomes/market-assessment-reports'],
+ ['grid','NGCP','Grid operations and Power Situation Outlook','Available capacity, peak demand and operating margin for Luzon, Visayas and Mindanao, with weekly outlooks.','https://ngcp.ph/operations'],
+ ['grid','ERC (via UN ESCAP)','Philippine Grid Code, 2016 Edition','The technical rules for operating the transmission grid that work alongside the WESM Rules.','https://policy.asiapacificenergy.org/sites/default/files/PGC2016Edition%28ResolutionNo22Seriesof2016%29.pdf'],
+ ['law','Senate of the Philippines','EPIRA, Republic Act No. 9136','The 2001 law that created the WESM and the ERC; Section 30 is the basis for market suspension.','https://ldr.senate.gov.ph/legislative-issuance/republic-act-no-9136'],
+ ['law','Lawphil','Executive Order No. 110, s. 2026','National energy emergency declaration that led to the 2026 WESM suspension.','https://www.lawphil.net/executive/execord/eo2026/eo_110_2026.html'],
+ ['law','PEMC','ERC issuances on the WESM','ERC decisions and resolutions on price methodology, caps and market rules.','https://wesm.ph/library/downloads/view-download/documents/laws-and-issuances/erc-issuances'],
+ ['law','PEMC','DOE advisories and circulars','Department Circulars that adopt amendments to the WESM Rules and manuals.','https://www.wesm.ph/library/downloads/view-download/documents/laws-and-issuances/doe-advisories-and-circulars'],
+ ['law','IEMOP','Notice on ERC Resolution No. 10, s. 2026','How spot energy and reserves were priced and settled during the 2026 suspension.','https://www.iemop.ph/?p=329360'],
+ ['learn','IEMOP','Knowledge Center trainings','WESM Overview (free, on request), Basic WESM, Reserve Market, Retail, and advanced trading and pricing courses.','https://iemop.ph/?p=4936'],
+ ['learn','PEMC','WESM University: WCO Certification','Annual certification program for WESM Certified Operators.','https://www.wesm.ph/wesm-university/wco-certification-program'],
+ ['learn','IEMOP','Reserve market full commercial operations','IEMOP\'s announcement of the reserve market launch on 26 January 2024.','https://iemop.ph/?p=322707']
+];
+const RCAT={all:'All',rules:'Rules and manuals',data:'Market data and reports',grid:'Grid operations',law:'Laws and regulators',learn:'Training'};
+let rcat='all';
+const drawR=()=>{const s=$('rq').value.trim().toLowerCase();
+ $('rchips').innerHTML=Object.keys(RCAT).map(k=>`<button data-c="${k}" aria-pressed="${rcat===k}">${RCAT[k]}</button>`).join('');
+ const list=RES.filter(r=>(rcat==='all'||r[0]===rcat)&&(!s||r.slice(1,4).join(' ').toLowerCase().includes(s)));
+ $('rlist').innerHTML=list.length?list.map(r=>`<div class="rc"><span class="pub">${r[1]} · ${RCAT[r[0]]}</span><b>${r[2]}</b><p>${r[3]}</p><a href="${r[4]}" target="_blank" rel="noopener">Open ↗</a></div>`).join(''):'<p>No sources match. Try a shorter word.</p>'};
+$('rchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rcat=b.dataset.c;drawR()}});$('rq').addEventListener('input',drawR);drawR();
+
+
+/* Practice hub */
+const BANK=[["rules", "Which body is the governance arm of the WESM?", ["PEMC", "IEMOP", "NGCP", "ERC"], "WESM Rules Foreword: PEMC, acting through the PEM Board, is the Governance Arm."], ["rules", "Who acts as the System Operator?", ["NGCP", "IEMOP", "PEMC", "DOE"], "NGCP runs the grid in real time and issues dispatch and re-dispatch instructions."], ["rules", "Which law mandated the creation of the WESM?", ["Republic Act 9136 (EPIRA)", "Republic Act 9513", "Republic Act 11285", "Republic Act 7638"], "EPIRA required the DOE to establish the WESM within a year of its effectivity."], ["rules", "Which chapter of the WESM Rules covers intervention and market suspension?", ["Chapter 6", "Chapter 3", "Chapter 7", "Chapter 8"], "Chapter 3 is the Market, 7 Enforcement and Disputes, 8 Rules Change."], ["rules", "Who can suspend the spot market?", ["ERC", "IEMOP", "NGCP", "PEMC"], "Rules 6.9.2.1: only by a declaration of the ERC."], ["rules", "On which grounds can the ERC suspend the market?", ["Natural calamities or a presidential security-emergency declaration", "Any price above the offer cap", "A failed RTD run", "A request from a large generator"], "Rules 6.9.1.1, under Section 30 of EPIRA."], ["rules", "Who declares market intervention when the grid is in an alert or emergency state?", ["The System Operator", "The ERC", "The DOE", "The PEM Board"], "Rules glossary: Market Intervention."], ["rules", "Which price is used for settlement during market intervention?", ["The administered price", "The last valid RTD price", "The offer price cap", "The secondary price cap"], "Rules glossary: during intervention the administered price is used for settlements."], ["rules", "What does the Market Operator issue when calculated prices are believed wrong?", ["A pricing error notice, followed by a pricing re-run", "A market suspension notice", "A margin call", "A Notice of Breach"], "Rules 3.10.5."], ["rules", "Who administers WESM dispute resolution?", ["The Dispute Resolution Administrator", "The ERC billing unit", "IEMOP's settlement team", "The DOE"], "Rules 7.3: negotiation, then accredited mediators, then accredited arbitrators."], ["rules", "When may the SO run a must-run unit out of merit?", ["Only after all available ancillary services are exhausted", "Whenever prices are high", "Every peak hour", "Only during market suspension"], "Rules glossary: Must-Run Unit."], ["rules", "When did the 5-minute market (Enhanced WESM Design) start commercial operations?", ["26 June 2021", "26 June 2019", "26 January 2023", "26 January 2024"], "DOE Department Circular DC2021-06-0015."], ["rules", "What is the scheduled-unit threshold in the Luzon grid?", ["10 MW", "5 MW", "20 MW", "1 MW"], "Rules 2.3.1.3: 10 MW in Luzon, 5 MW in Visayas and Mindanao."], ["rules", "Which plant type is a must dispatch unit?", ["Solar", "Geothermal", "Impounding hydro", "Biomass"], "Must dispatch covers intermittent RE: wind, solar, run-of-river hydro and ocean."], ["rules", "Which plant type is a priority dispatch unit?", ["Geothermal", "Wind", "Solar", "Run-of-river hydro"], "Priority dispatch covers geothermal, biomass and impounding hydro not providing reserves."], ["time", "How long is a WESM dispatch interval?", ["5 minutes", "1 hour", "15 minutes", "30 minutes"], "Rules 3.4.1.1."], ["time", "How many dispatch intervals are there in a day?", ["288", "24", "96", "144"], "24 hours × 12 five-minute intervals."], ["time", "How long is a settlement interval under the WESM Rules?", ["1 hour", "5 minutes", "1 day", "1 week"], "Rules 3.4.2: one hour, commencing on the hour."], ["time", "Which run produces binding schedules and prices?", ["Real-time dispatch", "Week-ahead projection", "Day-ahead projection", "Hour-ahead projection"], "DPM 6.6.5: only accepted submissions in RTD runs are binding."], ["time", "When is the week-ahead projection executed?", ["Daily at 09:00", "Every hour", "Every dispatch interval", "Weekly on Mondays"], "DPM 4.3: covering D+1 to D+7."], ["time", "Before what time must offers for the week-ahead projection be in?", ["08:45", "09:00", "11:00", "12:00 noon"], "DPM Table 1; the SO and MO inputs are due before 09:00."], ["time", "How often is the day-ahead projection executed?", ["Every hour", "Once a day", "Every 5 minutes", "Twice a day"], "DPM 4.4.1."], ["time", "A day-ahead run at 15:00 covers hours up to…", ["Midnight of the next day", "Midnight of the same day", "15:00 the next day", "The end of the week"], "DPM 4.4.1: runs from noon end at 2400H of the next day."], ["time", "How far ahead does the hour-ahead projection look?", ["The next 12 dispatch intervals", "The next 24 hours", "The next 7 days", "Only the current interval"], "DPM 1.1.8."], ["time", "When does the gate close for offers used in an RTD run?", ["Before interval start minus 9 minutes", "Before interval start minus 1 hour", "At the interval start", "Before 08:45 the day before"], "DPM Table 5."], ["time", "When are RTD results published?", ["Before interval start minus 2 minutes", "At the end of the interval", "The next day", "An hour before the interval"], "DPM Table 5."], ["time", "The 08:15 dispatch interval starts at…", ["08:10", "08:15", "08:00", "08:05"], "Intervals are named by their end time (DPM 4.5 note)."], ["time", "When should a unit reach its RTD MW target?", ["At the end of the dispatch interval", "At the start of the interval", "Halfway through the interval", "Within the next hour"], "DPM 11.4.3."], ["time", "Along with schedules, what does the MO send the SO after each RTD run?", ["The WESM merit order table", "The billing statement", "The load shedding list", "The week-ahead projection"], "DPM Table 5 and Section 10."], ["offers", "How long is the open market window?", ["Today plus the next 7 days", "Today only", "The next 30 days", "The current billing period"], "DPM 6.6.1."], ["offers", "A standing offer submitted on 1 June takes effect on…", ["8 June", "1 June", "2 June", "1 July"], "DPM 6.8.2: on the seventh day after submission."], ["offers", "Which standing profile day type has the highest precedence?", ["HOL", "ALL", "MON … SUN", "The latest submitted"], "DPM 6.8.2: HOL > MON…SUN > ALL."], ["offers", "When does a daily working profile take effect?", ["As soon as it passes validation", "Seven days after submission", "At the start of the next billing period", "After IEMOP approves it manually"], "DPM 6.8.3."], ["offers", "How many price–quantity blocks can a generator energy offer have?", ["Up to 10", "Up to 3", "Up to 5", "Unlimited"], "DPM 6.9.2."], ["offers", "What is the minimum block size for offers and bids?", ["1 MW", "5 MW", "10 MW", "0.1 MW"], "DPM 6.9.2 to 6.9.5."], ["offers", "How many blocks can a reserve offer have?", ["Up to 3", "Up to 10", "Exactly 1", "Up to 24"], "DPM 6.9.4."], ["offers", "Can a generator energy offer include negative prices?", ["Yes", "No, never", "Only for coal plants", "Only during market intervention"], "DPM 6.9.2(d)."], ["offers", "Prices in a customer demand bid must be…", ["Monotonically decreasing", "Monotonically increasing", "All equal", "Positive only"], "DPM 6.9.5(c)."], ["offers", "Where may a battery storage offer start?", ["From a negative quantity, to show charging", "Only from zero", "From its Pmin", "From its Pmax"], "DPM 6.9.3(d)."], ["offers", "Generation plus reserve offers must not be less than…", ["The unit's available capacity", "Its Pmin", "Its contracted quantity", "Half its registered capacity"], "DPM 6.9.2(a)."], ["offers", "What must a participant give when it offers less than Pmax or available capacity?", ["A justifiable reason", "Nothing", "A cash deposit", "A new registration"], "DPM 6.1.9, Rules 3.5.11.6."], ["offers", "After a material adverse change, the written report is due…", ["Within the following trading day", "Within 5 business days", "At month end", "Within 30 days"], "DPM 6.14.2."], ["offers", "What do non-scheduled generating units submit?", ["MW nominations of loading levels, with no price", "Full priced offers", "Demand bids", "Reserve offers only"], "DPM 6.4.1(d)."], ["dispatch", "What is the dispatch conformance band?", ["+1.5% / −3% of schedule or ±1 MW, whichever is larger", "±5% of schedule", "±10 MW", "+3% / −1.5% of schedule"], "DPM 12.5.1(b)."], ["dispatch", "RTD schedule is 200 MW. Which actual output is outside the band?", ["206 MW", "202 MW", "195 MW", "201 MW"], "Upper limit 203 MW, lower 194 MW."], ["dispatch", "RTD schedule is 40 MW. What is the upper dispatch threshold?", ["41 MW", "40.6 MW", "42 MW", "41.2 MW"], "1.5% of 40 is 0.6 MW, below the 1 MW minimum, so 40 + 1 = 41 MW."], ["dispatch", "How long is the reaction period after a dispatch deviation?", ["4 dispatch intervals", "1 dispatch interval", "12 dispatch intervals", "1 hour"], "DPM 12.5.1(c)."], ["dispatch", "A unit gets back in the band only after the reaction period. How long must it stay compliant?", ["3 consecutive intervals", "1 interval", "12 intervals", "1 hour"], "DPM 12.5.1(d)."], ["dispatch", "When is a unit flagged for possible breach of dispatch conformance?", ["When its non-compliance count exceeds 4 intervals", "After any single deviation", "After 12 intervals", "Only after an SO complaint"], "DPM 12.5.2(f)."], ["dispatch", "Is there a reaction period when excess generation is impending?", ["No", "Yes, 4 intervals", "Yes, 12 intervals", "Only for renewables"], "DPM 12.5.2(g)."], ["dispatch", "Your unit is online and its next RTD target is below Pmin. What do you do?", ["Run at Pmin for that interval", "Shut down", "Run at the RTD target", "Run at Pmax"], "DPM 11.4.4 (Issue 24)."], ["dispatch", "Your unit is offline and its next RTD target is below Pmin. What do you do?", ["Stay offline for that interval", "Start up immediately", "Run at Pmin", "Ask IEMOP to re-run"], "DPM 11.4.4(a)(ii)."], ["dispatch", "Grid frequency drops to 59.7 Hz while your unit is ramping down. What should it do?", ["Stop and hold current output", "Keep ramping down", "Trip offline", "Ramp to Pmax"], "DPM 11.4.5(a)."], ["dispatch", "Grid frequency rises to 60.3 Hz while your unit is ramping up. What should it do?", ["Stop and hold current output", "Keep ramping up", "Ramp to Pmax", "Shut down"], "DPM 11.4.5(c)."], ["dispatch", "A must dispatch unit normally generates at…", ["Its maximum available output", "Its Pmin", "Its contracted quantity", "Whatever the WMOT says"], "DPM 11.5.1."], ["dispatch", "When may the SO restrict the output of a must or priority dispatch unit?", ["Only while the grid is not in normal state", "At any time", "Only at night", "Only when prices are negative"], "DPM 11.5.3."], ["dispatch", "What commitment approach does the WESM dispatch model use?", ["Self-commitment by generators", "Central unit commitment by the SO", "Commitment by the ERC", "Commitment by lottery"], "DPM 1.1.2."], ["dispatch", "What does the SO use the WESM merit order table for?", ["Constraining units on or off when deviations remain after reserves are used", "Setting settlement prices", "Registering new participants", "Calculating market fees"], "DPM 1.1.3."], ["price", "How is the nodal energy price determined?", ["Shadow price of the energy balance at the node", "Average of all offers", "Highest offer in the grid", "Set by the ERC each month"], "Rules 3.10.2."], ["price", "When are WESM energy prices published?", ["Before the interval they apply to", "At the end of each day", "At the end of the billing period", "After metering"], "Rules 3.10.4: ex-ante prices."], ["price", "Customers are priced by…", ["Customer pricing zone", "Their own offer", "The offer price cap", "Their contract price"], "Rules 3.10.3."], ["price", "How is the reserve price determined?", ["Shadow price of the reserve requirement constraint", "Average reserve offer", "Fixed by NGCP contract", "The energy price minus losses"], "Rules 3.10.6."], ["price", "Why do nodal prices split between two areas?", ["A transmission constraint binds", "Different meter brands", "Bilateral contracts", "Market fees"], "A dearer local unit must run on the constrained side."], ["price", "When a line is congested, how do payments by loads compare with payments to generators?", ["Loads pay more than generators receive", "Generators receive more", "They are always equal", "Loads pay nothing"], "The difference is a settlement surplus."], ["price", "Demand is 5,000 MW. A offers 2,000 MW at ₱3, B 2,000 MW at ₱5, C 2,000 MW at ₱8 per kWh. What is the clearing price?", ["₱8", "₱3", "₱5", "₱5.33"], "C is the marginal unit, so in a one-node model all are paid ₱8."], ["price", "What has the secondary price cap been since the ERC's December 2025 revision?", ["₱7,423/MWh", "₱6,245/MWh", "₱32,000/MWh", "₱9,000/MWh"], "Raised 19% from ₱6,245/MWh."], ["settle", "What does the billing period cover?", ["The 26th of one month to the 25th of the next", "One calendar week", "The 1st to the last day of a month", "One trading day"], "Rules glossary: Billing Period."], ["settle", "When is the preliminary statement due?", ["Within 7 business days of period end", "Within 18 days of period end", "On the 25th of the next month", "Within 35 business days"], "Rules 3.14.4.1 as of December 2026 (previously 7 calendar days)."], ["settle", "When is the final statement due?", ["Within 18 days of period end", "Within 7 business days of period end", "On the 25th of the next month", "Within 35 business days"], "Rules 3.14.5.1."], ["settle", "When must a member pay its final statement amount?", ["By 3 pm on the 25th of the month after the billing period", "Within 7 days of the final statement", "On the 1st of the next month", "Only after disputes are resolved"], "Rules 3.14.6."], ["settle", "When does IEMOP pay members who are owed money?", ["The working day after it is paid", "The same day", "At the end of the next month", "Within 30 days"], "Rules 3.14.7."], ["settle", "Errors in a final statement can be raised within…", ["5 months of receipt", "15 days", "1 year", "They cannot be raised"], "Rules 3.14.5.3."], ["settle", "In energy settlement, bilateral contract quantities are multiplied by…", ["The reference final nodal price", "The contract price", "The offer price cap", "Zero"], "Rules 3.13.7.1(b)."], ["settle", "Which quantity is used to settle energy?", ["Metered gross energy settlement quantity", "The RTD dispatch target", "The offer quantity", "The contract quantity only"], "Rules 3.13.6."], ["settle", "If a member defaults, how are the funds collected shared out?", ["In proportion to the amounts owed to each member", "First come, first served", "Equally", "Only to generators"], "Rules 3.14.7."], ["settle", "What payment channel must members use for settlement?", ["The Market Operator's EFT facility", "Cheques", "Cash at IEMOP", "Any bank they choose"], "Rules 3.14.2."], ["money", "A margin call must be met within…", ["3 working days", "24 hours", "7 days", "The next billing period"], "Rules 3.15.11.2."], ["money", "A member's trading limit equals…", ["The total value of the security it posted", "Its average monthly bill", "Its registered capacity in MW", "Whatever IEMOP sets each week"], "Rules 3.15.9.3."], ["money", "Which is NOT an accepted form of prudential security?", ["A land title", "Cash", "An irrevocable on-demand bank commitment", "An accredited surety bond"], "Rules 3.15.3."], ["money", "What happens if a member fails to meet a margin call?", ["It receives a suspension notice", "It gets a warning only", "Its prices are capped", "Nothing until year end"], "Rules 3.15.11.3."], ["money", "When a member is suspended, its settlement statements become…", ["Immediately due and demandable", "Cancelled", "Deferred one month", "Paid by other members"], "Rules 3.15.11.3."], ["money", "How often does the MO review its actual exposure to each member?", ["Monthly", "Daily", "Yearly", "Only on default"], "Rules 3.15.10.1."], ["reserve", "When did the reserve market start full commercial operations?", ["26 January 2024", "26 June 2021", "26 August 2023", "26 January 2023"], "At the 00:05 dispatch interval, after a pilot from 26 December 2023."], ["reserve", "A unit is certified for 100 MW regulating reserve, but only 60 MW is under contract with NGCP. How much must it offer?", ["100 MW", "60 MW", "Nothing; contracted units are exempt", "Whatever it chooses"], "ASMM 4.2.1."], ["reserve", "On governor control, what minimum average response accuracy is required?", ["80%", "63%", "90%", "100%"], "ASMM 5.6.1."], ["reserve", "On governor control, what is the maximum average response time?", ["5 seconds", "25 seconds", "1 minute", "10 minutes"], "ASMM 5.6.3."], ["reserve", "An AGC unit must comply with what share of AGC commands?", ["At least 90%", "At least 80%", "At least 63%", "100%"], "ASMM 5.7.1."], ["reserve", "An AGC unit must reach what share of desired output within 25 seconds?", ["At least 63%", "At least 90%", "100%", "At least 50%"], "ASMM 5.7.2.1."], ["reserve", "Contingency reserve on a manual SO instruction must comply within…", ["10 minutes", "5 minutes", "15 minutes", "30 minutes"], "ASMM 5.4.3."], ["reserve", "Dispatchable reserve must synchronise within how long of the SO's instruction?", ["15 minutes", "5 minutes", "30 minutes", "1 hour"], "ASMM 5.5.2."], ["reserve", "What deadband applies to regulating reserve on GCM?", ["0 to ±0.15 Hz", "−0.15 to −0.30 Hz", "±0.5 Hz", "0 to ±0.02 Hz"], "ASMM 5.3.3."], ["reserve", "What speed droop is required for a battery on GCM?", ["1% or lower", "5% or lower", "10% or lower", "No limit"], "ASMM 5.3.3; conventional units need 5% or lower."], ["reserve", "A frequency-driven event counts only if it lasts more than…", ["5 seconds", "1 second", "20 seconds", "1 minute"], "ASMM 5.6.2."], ["reserve", "For averaging, response accuracy in an interval is capped at…", ["120%", "100%", "150%", "200%"], "ASMM 5.6.1."], ["reserve", "Who monitors ancillary service providers' compliance?", ["PEMC's Enforcement and Compliance Office", "NGCP alone", "The ERC", "The DOE"], "ASMM 1.1.2."], ["reserve", "How long does a provider have to file a Request for Reassessment after a Notice of Breach?", ["10 calendar days", "5 business days", "15 days", "30 days"], "ASMM 7.4.1."], ["reserve", "What penalty level applies to more than 1,440 breached intervals in a billing period?", ["Level 2 plus a one-month reserve market suspension", "Level 1 only", "A warning", "Immediate deregistration"], "ASMM 8.1.2."], ["reserve", "What is the Level 1 penalty for a breach of reserve offer capacity compliance?", ["₱1,000 per count", "₱2,000 per count", "₱100,000 flat", "₱3.00 per kWh"], "ASMM 8.1.2(d)(i)."], ["reserve", "What applicable rate is used for regulating reserve conformance penalties?", ["₱3.00/kWh", "₱2.25/kWh", "₱1.25/kWh", "₱5.00/kWh"], "ASMM 8.1.2(d)(ii)."], ["reserve", "What is the penalty for not carrying out required remedial measures?", ["₱100,000", "₱1,000", "₱10,000", "₱1,000,000"], "ASMM 8.4.2."], ["penalty", "What is a Level 1 penalty under the Penalty Manual?", ["A reprimand", "A ₱1,000 fine", "A one-day suspension", "A margin call"], "Penalty Manual 4.3.2: a Notice of Reprimand, with no money."], ["penalty", "Unless stated otherwise, a Level 3 escalated penalty is…", ["Twice the Level 2 amount", "The same as Level 2", "Ten times Level 2", "A fixed ₱100,000"], "Penalty Manual 4.9.1."], ["penalty", "An hourly obligation is breached 4 times in a billing month. Which level applies?", ["Level 2, to all 4 counts", "Level 1", "Level 2, only to the 4th count", "Level 3"], "Table 1: 3× to 5× is Level 2, applied to every count (4.6.1.1)."], ["penalty", "An hourly obligation is breached 8 times in a billing month. How is Level 3 applied?", ["Only to the 3 counts above 5", "To all 8 counts", "Only to the 8th count", "Not at all"], "Penalty Manual 4.6.1.2: the first 5 counts get Level 2, the rest Level 3."], ["penalty", "What is the Level 2 penalty for not submitting a valid offer equal to available capacity?", ["₱10,000 per breach", "₱1,000 per breach", "₱5,000 per breach", "₱500,000 per breach"], "Penalty Manual Section 5, item 1; Level 3 is ₱20,000."], ["penalty", "How is an offer breach counted?", ["Once per trading hour in which the failure occurs in 3 or more intervals", "Once per dispatch interval", "Once per day", "Once per billing month"], "Penalty Manual Section 5, item 1."], ["penalty", "What happens if a breach occurs while the grid is in an emergency state?", ["A higher penalty level applies", "The breach is excused", "Penalties are halved", "Only a reprimand is given"], "Penalty Manual 4.5.4; this outranks frequency of occurrence."], ["penalty", "What is the benefit of self-reporting a breach before the ECO finds it?", ["The next lower penalty level may apply", "The breach is erased", "No benefit", "A refund of market fees"], "Penalty Manual 4.5.5."], ["penalty", "Within how many business days must a penalty be paid after the MO bills it?", ["12", "3", "15", "30"], "Penalty Manual 4.8.3: the MO bills within 3 business days; pay within 12."], ["penalty", "Where can a WESM Member appeal the ECO's resolution on reconsideration?", ["The Compliance Committee", "The ERC", "The Dispute Resolution Administrator", "IEMOP"], "Penalty Manual 4.12.1.4: within 10 business days; the decision is final."], ["penalty", "What is the penalty for generating after the test and commissioning period expires (Level 2)?", ["₱100/MWh × metered energy", "₱10,000 flat", "₱1,000 per day", "Suspension only"], "Penalty Manual Section 5, item 14."], ["penalty", "Where do collected WESM financial penalties go?", ["Distributed to electricity end-users", "Kept by PEMC", "Paid to NGCP", "Added to market fees"], "Penalty Manual Section 6."], ["settle", "Since December 2026, within how long must preliminary statements be issued?", ["7 business days after the billing period", "7 calendar days", "18 days", "25 days"], "Rules 3.14.4.1 and BSM 4.2.1."], ["settle", "A default notice must be remedied within…", ["24 hours", "3 working days", "7 days", "The next billing period"], "BSM 6.2.1(b); unpaid amounts accrue BSP lending rate plus 3%."], ["settle", "By when must a seller declare bilateral contract quantities for settlement?", ["By the end of the following trading day", "Before gate closure", "Before the billing period starts", "Within 7 business days"], "BSM 9.1.1; the buyer confirms or nullifies one day after."], ["settle", "A claim for additional compensation after a market suspension must be filed within…", ["14 working days of the final statement", "1 year", "60 business days", "5 months"], "BSM 10.2.1(a). Must-run and constrain-on claims have 1 year."], ["money", "Which member can be exempted from posting prudential security?", ["A generation company in commercial operation that is a net seller", "Any customer with a good record", "A new retail supplier", "A generator still in testing"], "BSM 7.2.2."], ["money", "How far ahead must expiring security be replaced?", ["10 working days before it expires", "On the expiry date", "1 month after", "3 working days after"], "BSM 7.4.4."], ["dispatch", "How long does a generator have to report a discrepancy in the Dispatch Instruction Report?", ["14 calendar days from publication", "2 weeks from the RTD run", "5 months", "3 working days"], "DPM 14.5.2 (Issue 25.0), with notarised supporting documents."], ["dispatch", "How many times can a generator request revalidation of a Dispatch Instruction Report discrepancy?", ["Once", "Twice", "Unlimited", "Never"], "DPM 14.5.5: once, within 3 working days, with new evidence."], ["offers", "What reserve offer price must KPSPP submit?", ["₱0 per MW", "The offer price cap", "Its pumping cost", "Any price it chooses"], "Rules 3.5.7.3 as amended in December 2026."]];
+const TOP={rules:'Players and market rules',penalty:'Penalties',time:'Timetable',offers:'Offers and bids',dispatch:'Dispatch rules',price:'Pricing',settle:'Settlement',money:'Prudential',reserve:'Reserves and AS monitoring'};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='wesmPractice';let st={rounds:0,best:0,mastered:[],last:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let topics=new Set(Object.keys(TOP)),len=10,mode='learn',round=[],qi=0,ans=[],locked=false;
+const pool=()=>BANK.map((b,i)=>i).filter(i=>topics.has(BANK[i][0]));
+const drawStats=()=>{const m=new Set(st.mastered);$('qstats').innerHTML=[[BANK.length,'questions in the bank'],[st.rounds,'rounds played'],[st.best+'%','best score (10+ questions)'],[BANK.filter(b=>m.has(b[1])).length+' / '+BANK.length,'answered correctly at least once']].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')};
+const drawSetup=()=>{const c={};BANK.forEach(b=>c[b[0]]=(c[b[0]]||0)+1);const all=topics.size===Object.keys(TOP).length;
+ $('qtopics').innerHTML=`<button data-t="all" aria-pressed="${all}">All topics<small>${BANK.length}</small></button>`+Object.keys(TOP).map(t=>`<button data-t="${t}" aria-pressed="${!all&&topics.has(t)}">${TOP[t]}<small>${c[t]}</small></button>`).join('');
+ const n=pool().length;$('qlen').innerHTML=[10,20,50,'all'].map(v=>{const real=v==='all'?n:Math.min(v,n);return `<button data-v="${v}" aria-pressed="${len===v}">${v==='all'?'All '+n:v} questions</button>`}).join('');
+ const real=len==='all'?n:Math.min(len,n);$('qhint').textContent=n?`${real} questions from ${all?'all topics':topics.size+' topic'+(topics.size>1?'s':'')}`:'Pick at least one topic';$('qgo').disabled=!n};
+$('qtopics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t,allOn=topics.size===Object.keys(TOP).length;
+ if(t==='all')topics=new Set(Object.keys(TOP));else if(allOn)topics=new Set([t]);else{topics.has(t)?topics.delete(t):topics.add(t);if(!topics.size)topics=new Set(Object.keys(TOP))}drawSetup()});
+$('qlen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;len=b.dataset.v==='all'?'all':+b.dataset.v;drawSetup()});
+$('qmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;$('qmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const build=ids=>ids.map(i=>{const b=BANK[i],o=shuf([0,1,2,3]);return {i,t:b[0],q:b[1],opts:o.map(k=>b[2][k]),c:o.indexOf(0),x:b[3]}});
+const startRound=ids=>{round=build(ids);qi=0;ans=[];$('qsetup').hidden=true;$('qres').hidden=true;$('qrun').hidden=false;drawRun();window.scrollTo(0,$('qrun').getBoundingClientRect().top+window.scrollY-90)};
+$('qgo').addEventListener('click',()=>{const p=pool(),m=new Set(st.mastered),last=new Set(st.last),n=len==='all'?p.length:Math.min(len,p.length);
+ const tier=i=>last.has(i)?2:m.has(BANK[i][1])?1:0,ids=[0,1,2].flatMap(t=>shuf(p.filter(i=>tier(i)===t))).slice(0,n);
+ st.last=ids;save();startRound(shuf(ids))});
+$('qreset').addEventListener('click',()=>{st={rounds:0,best:0,mastered:[],last:[]};save();drawStats()});
+const drawRun=()=>{const r=round[qi];locked=false;
+ $('qrun').innerHTML=`<div class="qtop"><span>Question ${qi+1} of ${round.length} · ${TOP[r.t]}</span><span>${mode==='learn'?'Score '+ans.filter(a=>a.ok).length:'Exam mode'}</span></div><div class="prog"><i style="width:${qi/round.length*100}%"></i></div><div class="qt2">${r.q}</div><div class="opts2">${r.opts.map((o,k)=>`<button data-k="${k}">${o}</button>`).join('')}</div><div class="fb2" id="fb2"></div><div class="nav2"><button class="start" id="qnext" hidden>${qi===round.length-1?'See results':'Next question'}</button><button id="qquit">End round</button></div>`;
+ $('qrun').querySelectorAll('.opts2 button').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const k=+b.dataset.k,ok=k===r.c;ans.push({r,k,ok});
+  if(mode==='learn'){b.classList.add(ok?'right':'wrong');$('qrun').querySelectorAll('.opts2 button')[r.c].classList.add('right');$('fb2').innerHTML=`<b class="${ok?'ok2':''}">${ok?'Correct.':'Not quite. The answer is '+r.opts[r.c]+'.'}</b> ${r.x}`;$('qnext').hidden=false;$('qnext').focus()}
+  else{b.style.borderColor='var(--blue)';setTimeout(next,220)}});
+ $('qnext').onclick=next;$('qquit').onclick=()=>finish()};
+const next=()=>{qi++;qi>=round.length?finish():drawRun()};
+const finish=()=>{if(!ans.length){$('qrun').hidden=true;$('qsetup').hidden=false;return}
+ const right=ans.filter(a=>a.ok).length,pct=Math.round(right/ans.length*100);st.rounds++;if(ans.length>=10)st.best=Math.max(st.best,pct);
+ const m=new Set(st.mastered);ans.forEach(a=>{if(a.ok)m.add(a.r.q)});st.mastered=[...m];save();drawStats();
+ const by={};ans.forEach(a=>{by[a.r.t]=by[a.r.t]||[0,0];by[a.r.t][1]++;if(a.ok)by[a.r.t][0]++});
+ const miss=ans.filter(a=>!a.ok);
+ $('qrun').hidden=true;$('qres').hidden=false;
+ $('qres').innerHTML=`<div class="note">Round complete</div><div class="bigs">${right} / ${ans.length}</div><p style="font-size:18px">${pct}% · ${pct>=80?'Strong grasp of the market mechanics.':pct>=50?'Good base. Review the topics below.':'Revisit the modules in the hub, then try again.'}</p>
+ <h3 style="margin-top:22px">By topic</h3>${Object.keys(by).map(t=>`<div class="tb"><span>${TOP[t]}</span><span class="tr"><i style="width:${by[t][0]/by[t][1]*100}%"></i></span><span class="k" style="text-align:right">${by[t][0]}/${by[t][1]}</span></div>`).join('')}
+ <div class="nav2" style="margin:22px 0">${miss.length?'<button class="start" id="qretry">Retry the '+miss.length+' I missed</button>':''}<button class="${miss.length?'':'start'}" id="qagain">New round</button><button id="qback">Change topics</button></div>
+ ${miss.length?`<h3>Review what you missed</h3><div class="miss">${miss.map(a=>`<details><summary>${a.r.q}</summary><p>Your answer: ${a.r.opts[a.k]}</p><p class="ok2">Correct: ${a.r.opts[a.r.c]}</p><p class="note">${a.r.x}</p></details>`).join('')}</div>`:'<p class="ok2">Perfect round.</p>'}`;
+ if(miss.length)$('qretry').onclick=()=>startRound(shuf(miss.map(a=>a.r.i)));
+ $('qagain').onclick=()=>$('qgo').click();$('qback').onclick=()=>{$('qres').hidden=true;$('qsetup').hidden=false};
+ window.scrollTo(0,$('qres').getBoundingClientRect().top+window.scrollY-90)};
+drawStats();drawSetup();
+
+/* Routing between hub and practice page */
+const route=()=>{const h=location.hash.slice(1),q=h==='practice';$('hubView').hidden=q;$('quizView').hidden=!q;
+ if(q){window.scrollTo(0,0);return}const el=h&&h!=='hub'&&document.getElementById(h);el?el.scrollIntoView():window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);route();
+
+}
+</script>
+</body>
+</html>
